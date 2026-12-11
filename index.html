@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Backcountry Kit">
+<title>Backcountry Kit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#121214;--card:#050505;--line:#2a2a2e;--cream:#efe7d0;--red:#e5432f;--amber:#f0a928;--green:#4cc36b;--gray:#8d8d93;--dim:#3a3a3f;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;justify-content:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+input{-webkit-user-select:text;user-select:text}
+#app{width:100%;max-width:480px;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+header{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:10px}
+#back{display:none;min-width:48px;height:48px;border-radius:16px;border:1px solid var(--line);background:#0b0b0c;color:var(--cream);font:700 15px var(--mono);cursor:pointer}
+#back.on{display:block}
+#hdr{flex:1;min-width:0;font:700 15px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cream)}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+main{flex:1}
+footer{margin-top:22px;text-align:center;color:var(--gray);font-size:12.5px;line-height:1.4}
+footer b{color:#c9c9ce;font-weight:600}
+footer a{color:var(--cream);text-decoration:underline;cursor:pointer}
+.sub{color:var(--gray);font-size:14px;margin:4px 0 14px}
+.chip{display:inline-block;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--gray)}
+.chip.ok{color:var(--green);border-color:#25492f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;text-align:left;color:#fff;font-family:var(--sans);cursor:pointer;display:flex;flex-direction:column;gap:10px;min-height:170px}
+.card:active{transform:scale(.98);border-color:#555}
+.card.hero{grid-column:1/3;min-height:0}
+.card canvas{width:100%;max-width:192px;height:auto}
+.card p{margin:0;font-size:15px;line-height:1.35;color:var(--gray)}
+.card p b{color:#fff;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px}
+.panel h3{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gray)}
+.btn{min-height:54px;border-radius:16px;border:1px solid var(--line);background:#1b1b1f;color:#fff;font:700 16px var(--sans);padding:0 18px;cursor:pointer;width:100%}
+.btn:active{filter:brightness(1.3)}
+.btn.red{background:var(--red);border-color:transparent;color:#fff}
+.btn.cream{background:var(--cream);color:#111;border-color:transparent}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.sm{min-height:42px;font-size:14px;width:auto;padding:0 14px;border-radius:12px}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:#0b0b0c;border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:11px;background:transparent;color:var(--gray);font:700 13px var(--mono);cursor:pointer}
+.seg button.on{background:var(--cream);color:#111}
+.note{font-size:13.5px;line-height:1.4;color:var(--gray);margin:10px 2px 0}
+.note.warn{color:var(--amber)} .note.bad{color:#ff7a66} .note b{color:#ddd}
+.stat{display:flex;justify-content:space-between;gap:10px;font:600 14px var(--mono);padding:8px 0;border-bottom:1px solid #1c1c1f}
+.stat:last-child{border:0} .stat span:first-child{color:var(--gray)} .stat span:last-child{color:var(--cream);text-align:right}
+.center{display:flex;flex-direction:column;align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dim);margin-right:8px;vertical-align:1px}
+.dot.g{background:var(--green)} .dot.a{background:var(--amber)} .dot.r{background:var(--red)}
+.spots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.spot{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;background:#111;overflow:hidden}
+.spot.on{border-color:var(--cream)}
+.spot button{background:none;border:0;color:#fff;font:700 14px var(--sans);min-height:44px;padding:0 12px;cursor:pointer}
+.spot button.x{color:var(--gray);padding:0 12px;border-left:1px solid var(--line)}
+input.txt{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:#0b0b0c;color:#fff;font:600 17px var(--mono);padding:0 14px;outline:none}
+input.txt:focus{border-color:var(--cream)}
+.conv-in{display:flex;align-items:center;gap:8px;margin-top:10px}
+.conv-in input{flex:1;min-width:0;min-height:72px;font:700 30px var(--mono);border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--cream);padding:0 14px;outline:none}
+.conv-in input:focus{border-color:var(--cream)}
+.conv-in .u{width:62px;font:700 15px var(--mono);color:var(--gray);text-align:left}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pairs button{min-height:46px;border:1px solid var(--line);border-radius:14px;background:#111;color:var(--gray);font:700 14px var(--mono);cursor:pointer}
+.pairs button.on{background:var(--cream);color:#111;border-color:transparent}
+.big{display:flex;justify-content:center;align-items:center;min-height:50px}
+.tbig{width:100%;aspect-ratio:1.5;max-height:230px;border-radius:26px;border:2px solid var(--cream);background:var(--card);color:var(--cream);font:700 22px var(--mono);letter-spacing:.06em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tbig:active{background:#161616}
+.tbig.run{border-color:var(--amber);color:var(--amber)}
+.pill{display:inline-block;font:800 15px var(--mono);letter-spacing:.08em;border-radius:99px;padding:9px 18px;color:#111}
+.pill.r{background:var(--red);color:#fff}.pill.a{background:var(--amber)}.pill.g{background:var(--green)}
+.hist{display:grid;grid-template-columns:62px 1fr auto;gap:6px 10px;font:600 14px var(--mono);align-items:center}
+.hist .t{color:var(--gray)} .tr-c{color:#ff7a66}.tr-a{color:var(--green)}.tr-s{color:var(--gray)}
+.coords{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lbl{font:600 11px var(--mono);letter-spacing:.08em;color:var(--gray);text-transform:uppercase;margin:0 0 4px 2px}
+p.body{font-size:14.5px;line-height:1.5;color:#c9c9ce;margin:0 0 10px}
+/* ===== 8-bit jungle style (home redesign) ===== */
+:root{--bg:#000000;--card:#000000;--line:#6b3410;--cream:#fcfcfc;--red:#f83800;--amber:#f8b800;--green:#58d854;--gray:#bcbcbc;--dim:#7c7c7c;
+--orange:#c84c0c;--brick:#a84400;--sky:#5c94fc;--pk:"Courier New",ui-monospace,monospace}
+html,body{background:#000}
+body{font-family:var(--pk)}
+#app{padding-left:12px;padding-right:12px}
+header{min-height:44px;margin-bottom:12px;padding-bottom:8px;border-bottom:4px solid var(--orange);box-shadow:0 4px 0 #7c3c00}
+#back{height:44px;min-width:64px;border-radius:0;border:0;background:#000;color:#fcfcfc;font:700 14px var(--pk);box-shadow:inset 0 0 0 3px #fcfcfc,inset 0 0 0 5px #7c3c00;margin:3px}
+#hdr{font:700 16px var(--pk);letter-spacing:.1em;color:#fcfcfc;text-transform:uppercase}
+footer{font-family:var(--pk);font-size:12px;color:#bcbcbc}
+footer b{color:#fcfcfc}
+footer a{color:#f8b800}
+.home-top{display:flex;align-items:center;gap:10px}
+.home-top canvas{flex:none}
+.pxh{font:700 20px var(--pk);letter-spacing:.06em;text-transform:uppercase;color:#fcfcfc;text-shadow:3px 3px 0 #a84400;line-height:1.1}
+.ladder{height:10px;margin:10px 0;background:repeating-linear-gradient(90deg,#000 0 4px,#c84c0c 4px 8px,#f8b800 8px 10px,#c84c0c 10px 14px,#000 14px 20px),repeating-linear-gradient(0deg,#0000 0 3px,#000 3px 5px)}
+.chip{border-radius:0;font:700 11px var(--pk);letter-spacing:.06em;border:0;box-shadow:inset 0 0 0 2px #7c7c7c;color:#bcbcbc;padding:6px 10px}
+.chip.ok{color:#58d854;box-shadow:inset 0 0 0 2px #00a800}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tile{position:relative;border:0;border-radius:0;background:#1c0800;color:#fcfcfc;font-family:var(--pk);cursor:pointer;min-height:136px;padding:14px 4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+box-shadow:inset 0 0 0 3px #fcfcfc,inset 0 0 0 6px #3b1606}
+.tile:active,.row-item:active{transform:translate(2px,2px)}
+.tile::before{content:"";position:absolute;left:6px;right:6px;top:6px;height:6px;background:repeating-linear-gradient(90deg,#00a800 0 4px,#80d010 4px 6px,#00a800 6px 10px),linear-gradient(#58d854,#00a800);background-blend-mode:normal}
+.brick{background-color:#a84400;background-image:linear-gradient(#3b1606 2px,transparent 2px),linear-gradient(90deg,#3b1606 2px,transparent 2px),linear-gradient(#c84c0c 0 2px,transparent 2px),linear-gradient(90deg,#e0702c 0 2px,transparent 2px);background-size:100% 10px,16px 10px,100% 10px,16px 10px;background-position:0 0,0 0,0 2px,2px 2px}
+.tile .ic{margin-top:6px;height:64px;display:flex;align-items:center;justify-content:center}
+.tile .lb{font:700 11px var(--pk);letter-spacing:.02em;text-transform:uppercase;text-align:center;line-height:1.25;color:#fcfcfc;text-shadow:2px 2px 0 #000;padding:0 6px}
+.cat-head{display:flex;align-items:center;gap:12px;margin:4px 0 2px}
+.cat-head .pxh{font-size:18px}
+.lead-line{font:700 13px var(--pk);color:#bcbcbc;margin:6px 0 0}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.row-item{position:relative;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;width:100%;min-height:72px;padding:10px 12px 10px 10px;border:0;border-radius:0;text-align:left;color:#fcfcfc;font-family:var(--pk);cursor:pointer;background:#000;box-shadow:inset 0 0 0 3px #fcfcfc,inset 0 0 0 5px #3b1606}
+.row-item .ic{display:flex;justify-content:center}
+.row-item .nm{display:block;font:700 15px var(--pk);text-transform:uppercase;line-height:1.2}
+.row-item .ds{display:block;font:700 12px var(--pk);color:#bcbcbc;margin-top:4px;line-height:1.3}
+.tag{font:700 10px var(--pk);letter-spacing:.06em;padding:5px 6px;text-transform:uppercase;white-space:nowrap}
+.tag.live{background:#00a800;color:#000;box-shadow:2px 2px 0 #005800}
+.tag.soon{background:#000;color:#f8b800;box-shadow:inset 0 0 0 2px #f8b800}
+.tag.native{background:#000;color:#5c94fc;box-shadow:inset 0 0 0 2px #5c94fc}
+.warnbox{margin-top:10px;padding:10px 12px;font:700 12px var(--pk);line-height:1.4;color:#f8b800;box-shadow:inset 0 0 0 2px #f8b800}
+.soon{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:10px;padding:22px 16px 20px;box-shadow:inset 0 0 0 3px #fcfcfc,inset 0 0 0 6px #3b1606;background-color:#140600}
+.soon .pxh{font-size:22px;color:#f8b800;text-shadow:3px 3px 0 #7c3c00;margin-top:14px}
+.soon h2{margin:14px 0 8px;font:700 17px var(--pk);text-transform:uppercase;color:#fcfcfc}
+.soon p{margin:0;font:700 14px var(--pk);line-height:1.45;color:#fcfcfc;max-width:320px}
+.soon .warnbox{text-align:left}
+.ledge{width:100%;height:12px;margin-top:16px;background:linear-gradient(#58d854 0 3px,#00a800 3px 7px,#7c3c00 7px 12px),repeating-linear-gradient(90deg,#0000 0 10px,#005800 10px 12px)}
+/* tool screens: square pixel panels */
+.panel{border-radius:0;border:0;background:#000;box-shadow:inset 0 0 0 3px #fcfcfc,inset 0 0 0 5px #3b1606;padding:16px}
+.panel h3{font:700 12px var(--pk);color:#f8b800}
+.btn{border-radius:0;border:0;background:#1c0800;font:700 15px var(--pk);text-transform:uppercase;box-shadow:inset 0 0 0 3px #fcfcfc,inset 0 0 0 5px #7c3c00,4px 4px 0 #000}
+.btn.red{background:#c82800;box-shadow:inset 0 0 0 3px #fcfcfc,4px 4px 0 #000}
+.btn.cream{background:#fcfcfc;color:#000;box-shadow:inset 0 0 0 3px #000,inset 0 0 0 5px #fcfcfc,4px 4px 0 #7c3c00}
+.seg{border-radius:0;border:0;background:#000;box-shadow:inset 0 0 0 3px #fcfcfc}
+.seg button{border-radius:0;font:700 13px var(--pk);color:#bcbcbc}
+.seg button.on{background:#fcfcfc;color:#000}
+.note{font-family:var(--pk);font-weight:700;color:#bcbcbc}
+.note.warn{color:#f8b800}.note.bad{color:#f87858}
+.stat{font:700 14px var(--pk);border-bottom:2px dotted #3b1606}
+.stat span:last-child{color:#fcfcfc}
+input.txt{border-radius:0;border:0;background:#000;box-shadow:inset 0 0 0 3px #bcbcbc;font:700 17px var(--pk)}
+input.txt:focus{box-shadow:inset 0 0 0 3px #f8b800}
+.conv-in input{border-radius:0;border:0;background:#000;box-shadow:inset 0 0 0 3px #fcfcfc;font:700 28px var(--pk);color:#fcfcfc}
+.conv-in .u{font:700 14px var(--pk);color:#f8b800}
+.pairs button{border-radius:0;border:0;background:#1c0800;box-shadow:inset 0 0 0 2px #7c3c00;font:700 14px var(--pk);color:#bcbcbc}
+.pairs button.on{background:#fcfcfc;color:#000;box-shadow:none}
+.tbig{border-radius:0;border:0;background:#000;box-shadow:inset 0 0 0 4px #fcfcfc,inset 0 0 0 8px #7c3c00;font:700 22px var(--pk);color:#fcfcfc}
+.tbig.run{box-shadow:inset 0 0 0 4px #f8b800,inset 0 0 0 8px #7c3c00;color:#f8b800}
+.pill{border-radius:0;font:700 14px var(--pk)}
+.hist{font:700 13px var(--pk)}
+.spot{border-radius:0;border:0;background:#000;box-shadow:inset 0 0 0 2px #7c7c7c}
+.spot.on{box-shadow:inset 0 0 0 2px #f8b800}
+.spot button{font:700 14px var(--pk)}
+.lbl{font:700 11px var(--pk)}
+p.body{font:700 13.5px var(--pk);color:#fcfcfc}
+#gps,#sub,#hdgSub,#leftSub,#lsub,#where{font-family:var(--pk)!important;font-weight:700!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><button id="back" aria-label="Back to home">&lt; BACK</button><div id="hdr"></div></header>
+  <main id="view"></main>
+  <footer><div class="ladder" aria-hidden="true"></div><b>Not a substitute for training or emergency services.</b><br><a id="aboutLink" href="#/about">About &amp; limits</a></footer>
+</div>
+<script>
+(()=>{
+'use strict';
+/* ===== Settings (change the app name here; also edit <title> and manifest.webmanifest) ===== */
+const APP_NAME='Backcountry Kit';
+const VERSION='1.3.0';
+const WMM_DATA='1 0 -29351.8 0.0 12.0 0.0;1 1 -1410.8 4545.4 9.7 -21.5;2 0 -2556.6 0.0 -11.6 0.0;2 1 2951.1 -3133.6 -5.2 -27.7;2 2 1649.3 -815.1 -8.0 -12.1;3 0 1361.0 0.0 -1.3 0.0;3 1 -2404.1 -56.6 -4.2 4.0;3 2 1243.8 237.5 0.4 -0.3;3 3 453.6 -549.5 -15.6 -4.1;4 0 895.0 0.0 -1.6 0.0;4 1 799.5 278.6 -2.4 -1.1;4 2 55.7 -133.9 -6.0 4.1;4 3 -281.1 212.0 5.6 1.6;4 4 12.1 -375.6 -7.0 -4.4;5 0 -233.2 0.0 0.6 0.0;5 1 368.9 45.4 1.4 -0.5;5 2 187.2 220.2 0.0 2.2;5 3 -138.7 -122.9 0.6 0.4;5 4 -142.0 43.0 2.2 1.7;5 5 20.9 106.1 0.9 1.9;6 0 64.4 0.0 -0.2 0.0;6 1 63.8 -18.4 -0.4 0.3;6 2 76.9 16.8 0.9 -1.6;6 3 -115.7 48.8 1.2 -0.4;6 4 -40.9 -59.8 -0.9 0.9;6 5 14.9 10.9 0.3 0.7;6 6 -60.7 72.7 0.9 0.9;7 0 79.5 0.0 -0.0 0.0;7 1 -77.0 -48.9 -0.1 0.6;7 2 -8.8 -14.4 -0.1 0.5;7 3 59.3 -1.0 0.5 -0.8;7 4 15.8 23.4 -0.1 0.0;7 5 2.5 -7.4 -0.8 -1.0;7 6 -11.1 -25.1 -0.8 0.6;7 7 14.2 -2.3 0.8 -0.2;8 0 23.2 0.0 -0.1 0.0;8 1 10.8 7.1 0.2 -0.2;8 2 -17.5 -12.6 0.0 0.5;8 3 2.0 11.4 0.5 -0.4;8 4 -21.7 -9.7 -0.1 0.4;8 5 16.9 12.7 0.3 -0.5;8 6 15.0 0.7 0.2 -0.6;8 7 -16.8 -5.2 -0.0 0.3;8 8 0.9 3.9 0.2 0.2;9 0 4.6 0.0 -0.0 0.0;9 1 7.8 -24.8 -0.1 -0.3;9 2 3.0 12.2 0.1 0.3;9 3 -0.2 8.3 0.3 -0.3;9 4 -2.5 -3.3 -0.3 0.3;9 5 -13.1 -5.2 0.0 0.2;9 6 2.4 7.2 0.3 -0.1;9 7 8.6 -0.6 -0.1 -0.2;9 8 -8.7 0.8 0.1 0.4;9 9 -12.9 10.0 -0.1 0.1;10 0 -1.3 0.0 0.1 0.0;10 1 -6.4 3.3 0.0 0.0;10 2 0.2 0.0 0.1 -0.0;10 3 2.0 2.4 0.1 -0.2;10 4 -1.0 5.3 -0.0 0.1;10 5 -0.6 -9.1 -0.3 -0.1;10 6 -0.9 0.4 0.0 0.1;10 7 1.5 -4.2 -0.1 0.0;10 8 0.9 -3.8 -0.1 -0.1;10 9 -2.7 0.9 -0.0 0.2;10 10 -3.9 -9.1 -0.0 -0.0;11 0 2.9 0.0 0.0 0.0;11 1 -1.5 0.0 -0.0 -0.0;11 2 -2.5 2.9 0.0 0.1;11 3 2.4 -0.6 0.0 -0.0;11 4 -0.6 0.2 0.0 0.1;11 5 -0.1 0.5 -0.1 -0.0;11 6 -0.6 -0.3 0.0 -0.0;11 7 -0.1 -1.2 -0.0 0.1;11 8 1.1 -1.7 -0.1 -0.0;11 9 -1.0 -2.9 -0.1 0.0;11 10 -0.2 -1.8 -0.1 0.0;11 11 2.6 -2.3 -0.1 0.0;12 0 -2.0 0.0 0.0 0.0;12 1 -0.2 -1.3 0.0 -0.0;12 2 0.3 0.7 -0.0 0.0;12 3 1.2 1.0 -0.0 -0.1;12 4 -1.3 -1.4 -0.0 0.1;12 5 0.6 -0.0 -0.0 -0.0;12 6 0.6 0.6 0.1 -0.0;12 7 0.5 -0.1 -0.0 -0.0;12 8 -0.1 0.8 0.0 0.0;12 9 -0.4 0.1 0.0 -0.0;12 10 -0.2 -1.0 -0.1 -0.0;12 11 -1.3 0.1 -0.0 0.0;12 12 -0.7 0.2 -0.1 -0.1'; // World Magnetic Model 2025 coefficients (n m g h gdot hdot), valid 2025-2030
+
+const d2r=Math.PI/180, r2d=180/Math.PI;
+const C={bg:'#000000',cream:'#fcfcfc',red:'#f83800',amber:'#f8b800',green:'#58d854',gray:'#bcbcbc',dim:'#7c7c7c'};
+const $=(s,r=document)=>r.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('bk.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bk.'+k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const norm360=a=>((a%360)+360)%360;
+const CARD=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const cardinal=d=>CARD[Math.round(norm360(d)/22.5)%16];
+
+/* ===== Pixel font (5x7) + drawing helpers ===== */
+const FONT={'0':'01110 10001 10011 10101 11001 10001 01110','1':'00100 01100 00100 00100 00100 00100 01110','2':'01110 10001 00001 00010 00100 01000 11111','3':'11110 00001 00001 01110 00001 00001 11110','4':'00010 00110 01010 10010 11111 00010 00010','5':'11111 10000 11110 00001 00001 10001 01110','6':'00110 01000 10000 11110 10001 10001 01110','7':'11111 00001 00010 00100 01000 01000 01000','8':'01110 10001 10001 01110 10001 10001 01110','9':'01110 10001 10001 01111 00001 00010 01100',
+A:'01110 10001 10001 11111 10001 10001 10001',B:'11110 10001 10001 11110 10001 10001 11110',C:'01110 10001 10000 10000 10000 10001 01110',D:'11110 10001 10001 10001 10001 10001 11110',E:'11111 10000 10000 11110 10000 10000 11111',F:'11111 10000 10000 11110 10000 10000 10000',G:'01110 10001 10000 10111 10001 10001 01111',H:'10001 10001 10001 11111 10001 10001 10001',I:'01110 00100 00100 00100 00100 00100 01110',J:'00111 00010 00010 00010 00010 10010 01100',K:'10001 10010 10100 11000 10100 10010 10001',L:'10000 10000 10000 10000 10000 10000 11111',M:'10001 11011 10101 10101 10001 10001 10001',N:'10001 11001 10101 10011 10001 10001 10001',O:'01110 10001 10001 10001 10001 10001 01110',P:'11110 10001 10001 11110 10000 10000 10000',Q:'01110 10001 10001 10001 10101 10010 01101',R:'11110 10001 10001 11110 10100 10010 10001',S:'01111 10000 10000 01110 00001 00001 11110',T:'11111 00100 00100 00100 00100 00100 00100',U:'10001 10001 10001 10001 10001 10001 01110',V:'10001 10001 10001 10001 10001 01010 00100',W:'10001 10001 10001 10101 10101 10101 01010',X:'10001 10001 01010 00100 01010 10001 10001',Y:'10001 10001 01010 00100 00100 00100 00100',Z:'11111 00001 00010 00100 01000 10000 11111',
+'.':'00000 00000 00000 00000 00000 01100 01100',':':'00000 01100 01100 00000 01100 01100 00000','-':'00000 00000 00000 11111 00000 00000 00000','+':'00000 00100 00100 11111 00100 00100 00000','%':'11001 11010 00010 00100 01000 01011 10011','°':'01100 10010 10010 01100 00000 00000 00000','/':'00001 00010 00010 00100 01000 01000 10000',' ':'00000 00000 00000 00000 00000 00000 00000','<':'00010 00100 01000 10000 01000 00100 00010','>':'01000 00100 00010 00001 00010 00100 01000',',':'00000 00000 00000 00000 01100 00100 01000','?':'01110 10001 00001 00110 00100 00000 00100'};
+const GL={};for(const k in FONT)GL[k]=FONT[k].split(' ');
+function glyph(x,ch,gx,gy,col){const g=GL[ch];if(!g)return;x.fillStyle=col;for(let r=0;r<7;r++)for(let c=0;c<5;c++)if(g[r][c]==='1')x.fillRect(gx+c,gy+r,1,1)}
+function pxText(cv,text,scale,col,maxW){
+  text=String(text).toUpperCase();const key=text+'|'+scale+'|'+col+'|'+maxW;if(cv._k===key)return;cv._k=key;
+  const w=Math.max(1,text.length*6-1);if(maxW)scale=Math.max(1,Math.min(scale,Math.floor(maxW/w)));
+  cv.width=w;cv.height=7;cv.style.width=w*scale+'px';cv.style.height=7*scale+'px';
+  const x=cv.getContext('2d');x.clearRect(0,0,w,7);[...text].forEach((ch,i)=>glyph(x,ch,i*6,0,col));
+  cv.setAttribute('role','img');cv.setAttribute('aria-label',text);
+}
+function surf(cv,w,h,scale){cv.width=w;cv.height=h;if(scale){cv.style.width=w*scale+'px';cv.style.height=h*scale+'px'}const x=cv.getContext('2d');x.clearRect(0,0,w,h);return x}
+const dot=(x,X,Y,col,w=1,h=1)=>{x.fillStyle=col;x.fillRect(Math.round(X),Math.round(Y),w,h)};
+function line(x,x0,y0,x1,y1,col,t=1){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){dot(x,x0,y0,col,t,t);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
+function circ(x,cx,cy,r,col,fill,th=1){for(let j=Math.floor(cy-r-1);j<=cy+r+1;j++)for(let i=Math.floor(cx-r-1);i<=cx+r+1;i++){const d=Math.hypot(i-cx,j-cy);if(d<=r+.3&&(fill||d>=r+.3-th))dot(x,i,j,col)}}
+function poly(x,pts,col){let y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));for(let y=Math.floor(y0);y<=y1;y++){const xs=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];if((a[1]<=y+.5&&b[1]>y+.5)||(b[1]<=y+.5&&a[1]>y+.5))xs.push(a[0]+(y+.5-a[1])/(b[1]-a[1])*(b[0]-a[0]))}xs.sort((p,q)=>p-q);for(let k=0;k+1<xs.length;k+=2)for(let i=Math.round(xs[k]);i<Math.round(xs[k+1]);i++)dot(x,i,y,col)}}
+/* Rotated raster: per-pixel inverse rotation keeps hard pixel edges (no smoothing). shape(lx,ly) uses local coords, up = -y. */
+function raster(cv,N,scale,angleDeg,shape,base){
+  const x=surf(cv,N,N,scale),img=x.createImageData(N,N),c0=(N-1)/2,a=angleDeg*d2r,cs=Math.cos(a),sn=Math.sin(a);
+  const cache={};const rgb=s=>cache[s]||(cache[s]=[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)]);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dx=i-c0,dy=j-c0;let col=shape(dx*cs+dy*sn,-dx*sn+dy*cs);if(!col&&base)col=base(dx,dy);if(col){const k=(j*N+i)*4,c=rgb(col);img.data[k]=c[0];img.data[k+1]=c[1];img.data[k+2]=c[2];img.data[k+3]=255}}
+  x.putImageData(img,0,0);return x;
+}
+
+/* ===== Math: distance, bearing, NOAA sun, WMM declination ===== */
+const R_EARTH=6371008.8;
+function distance(lat1,lon1,lat2,lon2){const p1=lat1*d2r,p2=lat2*d2r,dp=p2-p1,dl=(lon2-lon1)*d2r;const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R_EARTH*Math.asin(Math.min(1,Math.sqrt(a)))}
+function bearing(lat1,lon1,lat2,lon2){const p1=lat1*d2r,p2=lat2*d2r,dl=(lon2-lon1)*d2r;return norm360(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))*r2d)}
+
+const julian=ms=>ms/86400000+2440587.5;
+function sunParams(jd){ // NOAA solar calculator equations
+  const T=(jd-2451545)/36525;
+  const L0=norm360(280.46646+T*(36000.76983+T*0.0003032));
+  const M=357.52911+T*(35999.05029-0.0001537*T);
+  const e=0.016708634-T*(0.000042037+0.0000001267*T);
+  const Mr=M*d2r;
+  const Ceq=Math.sin(Mr)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mr)*(0.019993-0.000101*T)+Math.sin(3*Mr)*0.000289;
+  const trueL=L0+Ceq,om=125.04-1934.136*T,lam=trueL-0.00569-0.00478*Math.sin(om*d2r);
+  const eps0=23+(26+((21.448-T*(46.815+T*(0.00059-T*0.001813))))/60)/60;
+  const eps=eps0+0.00256*Math.cos(om*d2r);
+  const decl=Math.asin(Math.sin(eps*d2r)*Math.sin(lam*d2r))*r2d;
+  const y=Math.tan(eps*d2r/2)**2,L0r=L0*d2r;
+  const eq=4*r2d*(y*Math.sin(2*L0r)-2*e*Math.sin(Mr)+4*e*y*Math.sin(Mr)*Math.cos(2*L0r)-0.5*y*y*Math.sin(4*L0r)-1.25*e*e*Math.sin(2*Mr));
+  return {decl,eq};
+}
+function cosHA(lat,decl,zen){return Math.cos(zen*d2r)/(Math.cos(lat*d2r)*Math.cos(decl*d2r))-Math.tan(lat*d2r)*Math.tan(decl*d2r)}
+function dayAt(base,lat,lon){ // base = UTC midnight ms; times returned as epoch ms
+  let nm=720-4*lon;for(let i=0;i<3;i++)nm=720-4*lon-sunParams(julian(base+nm*60000)).eq;
+  const out={noon:base+nm*60000};
+  const ev=(zen,sign)=>{let t=nm;for(let i=0;i<4;i++){const p=sunParams(julian(base+t*60000)),c=cosHA(lat,p.decl,zen);if(c>1)return {flag:'never'};if(c<-1)return {flag:'always'};t=720-4*lon-p.eq+sign*4*Math.acos(c)*r2d}return {t:base+t*60000}};
+  const sr=ev(90.833,-1),ss=ev(90.833,1),cd=ev(96,-1),cu=ev(96,1);
+  out.rise=sr.t||null;out.set=ss.t||null;out.dawn=cd.t||null;out.dusk=cu.t||null;
+  out.sunFlag=sr.flag||ss.flag||null; // 'never' = polar night, 'always' = midnight sun
+  out.civFlag=cd.flag||cu.flag||null;
+  return out;
+}
+function solarDay(Y,M,D,lat,lon){ // local calendar day Y-M(0-11)-D at (lat,lon), device time zone
+  for(const k of [0,-1,1]){const r=dayAt(Date.UTC(Y,M,D)+k*86400000,lat,lon),n=new Date(r.noon);if(n.getFullYear()===Y&&n.getMonth()===M&&n.getDate()===D)return r}
+  return dayAt(Date.UTC(Y,M,D),lat,lon);
+}
+function sunElevation(ms,lat,lon){const p=sunParams(julian(ms)),dt=new Date(ms),min=dt.getUTCHours()*60+dt.getUTCMinutes()+dt.getUTCSeconds()/60;
+  const tst=norm360((min+p.eq+4*lon)/4*1);const ha=((min+p.eq+4*lon)%1440)/4-180; // degrees
+  const cz=Math.sin(lat*d2r)*Math.sin(p.decl*d2r)+Math.cos(lat*d2r)*Math.cos(p.decl*d2r)*Math.cos(ha*d2r);
+  return 90-Math.acos(Math.max(-1,Math.min(1,cz)))*r2d;}
+
+const Mag=(()=>{ // WMM2025 spherical-harmonic declination at sea level
+  const N=12,g=[],h=[],gd=[],hd=[];for(let i=0;i<=N;i++){g.push(Array(N+1).fill(0));h.push(Array(N+1).fill(0));gd.push(Array(N+1).fill(0));hd.push(Array(N+1).fill(0))}
+  WMM_DATA.split(';').forEach(r=>{const p=r.split(' ').map(Number);g[p[0]][p[1]]=p[2];h[p[0]][p[1]]=p[3];gd[p[0]][p[1]]=p[4];hd[p[0]][p[1]]=p[5]});
+  const fact=[1];for(let i=1;i<=2*N;i++)fact[i]=fact[i-1]*i;
+  function decl(lat,lon,date){
+    date=date||new Date();lat=Math.max(-89.99,Math.min(89.99,lat));
+    const yr=date.getUTCFullYear(),y0=Date.UTC(yr,0,1),y1=Date.UTC(yr+1,0,1),dt=yr+(date.getTime()-y0)/(y1-y0)-2025;
+    const a=6378.137,f=1/298.257223563,e2=f*(2-f),phi=lat*d2r,sp=Math.sin(phi),cp=Math.cos(phi);
+    const rc=a/Math.sqrt(1-e2*sp*sp),p=rc*cp,z=rc*(1-e2)*sp,r=Math.hypot(p,z),phiP=Math.asin(z/r);
+    const x=Math.sin(phiP),s=Math.cos(phiP),lam=lon*d2r,A=6371.2;
+    const P=[],dP=[];for(let n=0;n<=N+1;n++){P.push(Array(N+2).fill(0));dP.push(Array(N+2).fill(0))}
+    P[0][0]=1;
+    for(let m=0;m<=N;m++){if(m>0)P[m][m]=P[m-1][m-1]*(2*m-1)*s;if(m+1<=N)P[m+1][m]=x*(2*m+1)*P[m][m];for(let n=m+2;n<=N;n++)P[n][m]=((2*n-1)*x*P[n-1][m]-(n+m-1)*P[n-2][m])/(n-m)}
+    let X=0,Y=0,Z=0;
+    for(let n=1;n<=N;n++){const ar=Math.pow(A/r,n+2);for(let m=0;m<=n;m++){
+      const S=Math.sqrt((m===0?1:2)*fact[n-m]/fact[n+m]),Pn=P[n][m]*S,dPn=(n*x*P[n][m]-(n+m)*(n>m?P[n-1][m]:0))/s*S;
+      const gc=g[n][m]+dt*gd[n][m],hc=h[n][m]+dt*hd[n][m],cm=Math.cos(m*lam),sm=Math.sin(m*lam);
+      X+=ar*(gc*cm+hc*sm)*dPn;Y+=ar*m*(gc*sm-hc*cm)*Pn/s;Z-=(n+1)*ar*(gc*cm+hc*sm)*Pn}}
+    const psi=phiP-phi;X=X*Math.cos(psi)-Z*Math.sin(psi); // rotate geocentric -> geodetic north
+    return Math.atan2(Y,X)*r2d;
+  }
+  return {decl};
+})();
+
+/* ===== Location (GPS) ===== */
+const Loc={fix:null,err:null,wid:null,lastSave:0,
+  start(){if(this.wid!=null)return;if(!navigator.geolocation){this.err='unsupported';return}
+    this.wid=navigator.geolocation.watchPosition(p=>{const c=p.coords;this.fix={lat:c.latitude,lon:c.longitude,acc:c.accuracy,hdg:c.heading,spd:c.speed,t:p.timestamp};this.err=null;
+      if(Date.now()-this.lastSave>20000){this.lastSave=Date.now();store.set('lastLoc',{lat:c.latitude,lon:c.longitude,t:Date.now(),src:'gps'})}},
+      e=>{this.err=e.code===1?'denied':(e.code===3?'timeout':'unavailable')},{enableHighAccuracy:true,maximumAge:2000,timeout:30000})},
+  stop(){if(this.wid!=null&&navigator.geolocation)navigator.geolocation.clearWatch(this.wid);this.wid=null},
+  once(cb){if(!navigator.geolocation){cb('unsupported');return}navigator.geolocation.getCurrentPosition(p=>{store.set('lastLoc',{lat:p.coords.latitude,lon:p.coords.longitude,t:Date.now(),src:'gps'});cb(null,p.coords)},e=>cb(e.code===1?'denied':(e.code===3?'timeout':'unavailable')),{enableHighAccuracy:true,maximumAge:60000,timeout:20000})}
+};
+
+/* ===== Motion sensors (must be enabled from a tap on iOS) ===== */
+const Orient={beta:null,gamma:null,alpha:null,mag:null,magT:0,acc:null,last:0,active:false,denied:false,t0:0,
+  need:(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'),
+  supported:typeof window.DeviceOrientationEvent!=='undefined',
+  async enable(){
+    if(this.active)return;if(!this.supported){this.t0=Date.now();return}
+    if(this.need){try{const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){this.denied=true;return}}catch(e){this.denied=true;return}}
+    this.denied=false;this.active=true;this.t0=Date.now();
+    window.addEventListener('deviceorientation',e=>this.onEv(e,false),true);
+    window.addEventListener('deviceorientationabsolute',e=>this.onEv(e,true),true);
+  },
+  setMag(v){if(this.mag==null||Date.now()-this.magT>3000)this.mag=v;else{const d=((v-this.mag+540)%360)-180;this.mag=norm360(this.mag+0.25*d)}this.magT=Date.now()},
+  onEv(e,abs){
+    if(e.beta==null&&e.alpha==null)return;
+    if(e.beta!=null){this.beta=e.beta;this.gamma=e.gamma;this.last=Date.now()}
+    if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0){this.setMag(e.webkitCompassHeading);this.acc=e.webkitCompassAccuracy}
+    else if((abs||e.absolute===true)&&e.alpha!=null&&e.beta!=null&&e.gamma!=null){this.alpha=e.alpha;this.setMag(headingFromEuler(e.alpha,e.beta,e.gamma))}
+  },
+  state(){if(!this.supported)return 'none';if(this.need&&!this.active)return this.denied?'denied':'idle';if(!this.active&&!this.need)return 'idle';
+    if(Date.now()-this.last<2500)return 'live';return Date.now()-this.t0>2500?'none':'waiting'},
+  heading(){return (this.mag!=null&&Date.now()-this.magT<2500)?this.mag:null}
+};
+function headingFromEuler(a,b,g){ // direction the top edge (phone flat) or the back camera (phone upright) points, degrees from magnetic north
+  const A=a*d2r,B=b*d2r,G=g*d2r,cA=Math.cos(A),sA=Math.sin(A),cB=Math.cos(B),sB=Math.sin(B),cG=Math.cos(G),sG=Math.sin(G);
+  let E,Nn;if(cB*cG>0.6){E=-sA*cB;Nn=cA*cB}else{E=-cA*sG-sA*sB*cG;Nn=-sA*sG+cA*sB*cG}
+  return norm360(Math.atan2(E,Nn)*r2d);
+}
+function gravityUp(beta,gamma){const b=beta*d2r,g=gamma*d2r;return [-Math.sin(g)*Math.cos(b),Math.sin(b),Math.cos(g)*Math.cos(b)]}
+function sensorPanel(box,needHeading){ // renders the enable button / status; re-renders only when the status changes
+  const st=Orient.state(),hd=Orient.heading()!=null;const key=st+'|'+(needHeading?hd:'');if(box._k===key)return;box._k=key;box.innerHTML='';
+  if(st==='idle'){const b=document.createElement('button');b.className='btn cream';b.textContent=needHeading?'Enable compass & motion':'Enable motion sensors';b.onclick=async()=>{await Orient.enable();box._k=null;sensorPanel(box,needHeading)};box.appendChild(b);
+    const n=document.createElement('p');n.className='note';n.textContent='Your phone asks permission first. Nothing leaves the device.';box.appendChild(n)}
+  else if(st==='denied')box.innerHTML='<p class="note bad"><b>Motion access was denied.</b> On iPhone: Settings &gt; Safari &gt; Motion &amp; Orientation Access, turn it on, then reload this page. (Fully close the app if you added it to the Home Screen.)</p>';
+  else if(st==='waiting')box.innerHTML='<p class="note">Waiting for sensor data...</p>';
+  else if(st==='none')box.innerHTML='<p class="note warn"><b>No motion sensors found.</b> This looks like a desktop or a browser without sensors. Open this on a phone to use compass and level features.</p>';
+  else if(needHeading&&!hd)box.innerHTML='<p class="note warn">Motion sensors are working but this device is not giving a compass heading, so I will show the bearing in degrees instead.</p>';
+}
+
+/* ===== Pixel icons for the home cards (48x32 logical pixels) ===== */
+const ICONS={
+  camp(cv){const x=surf(cv,48,32);
+    line(x,26,27,36,7,C.cream,2);line(x,36,7,46,27,C.cream,2);line(x,24,28,47,28,C.cream,2);poly(x,[[36,14],[31,27],[41,27]],C.dim);line(x,36,8,36,13,C.cream,1);line(x,36,14,30,27,C.cream,1);line(x,36,14,42,27,C.cream,1);
+    for(let i=2;i<20;i+=5)dot(x,i,25,C.gray,2,2);
+    line(x,8,16,17,16,C.red,2);for(let i=0;i<5;i++)dot(x,18+i,15-(4-i),C.red,1,2+2*(4-i));
+    },
+  daylight(cv){const x=surf(cv,48,32),cx=24,cy=19,R=18;
+    for(let a=0;a<=180;a+=11){const r=a*d2r;dot(x,cx-R*Math.cos(r)-1,cy-R*Math.sin(r)-1,C.cream,2,2)}
+    dot(x,1,cy,C.cream,46,1);
+    for(let j=0;j<4;j++)for(let i=0;i<48;i++)if((i+j)%2===0&&(j<2||i%2===0))dot(x,i,cy+1+j,C.dim);
+    const sa=140*d2r;circ(x,cx-R*Math.cos(sa),cy-R*Math.sin(sa),3.2,C.red,true);
+    glyph(x,'E',2,23,C.cream);glyph(x,'S',21,23,C.cream);glyph(x,'W',41,23,C.cream)},
+  level(cv){const x=surf(cv,48,32);
+    dot(x,6,10,C.cream,36,2);dot(x,6,20,C.cream,36,2);dot(x,4,12,C.cream,2,8);dot(x,42,12,C.cream,2,8);
+    dot(x,17,12,C.dim,1,3);dot(x,30,12,C.dim,1,3);dot(x,17,17,C.dim,1,3);dot(x,30,17,C.dim,1,3);
+    for(let j=12;j<20;j++)for(let i=17;i<31;i++)if(((i-24)/7)**2+((j-15.5)/4)**2<=1)dot(x,i,j,C.red);
+    dot(x,10,26,C.gray,28,1)},
+  convert(cv){const x=surf(cv,48,32);
+    glyph(x,'M',2,4,C.cream);glyph(x,'I',8,4,C.cream);glyph(x,'K',34,4,C.cream);glyph(x,'M',40,4,C.cream);
+    line(x,16,7,31,7,C.red,2);for(let i=0;i<4;i++)dot(x,27+i,5+i-0,C.red,1,1);for(let i=0;i<4;i++)dot(x,27+i,9-i,C.red,1,1);
+    glyph(x,'L',2,19,C.cream);glyph(x,'B',8,19,C.cream);glyph(x,'K',34,19,C.cream);glyph(x,'G',40,19,C.cream);
+    line(x,16,22,31,22,C.red,2);for(let i=0;i<4;i++)dot(x,19-i,20+i,C.red);for(let i=0;i<4;i++)dot(x,19-i,24-i,C.red)},
+  storm(cv){const x=surf(cv,48,32),inside=(i,j)=>Math.hypot(i-13,j-13)<=6.2||Math.hypot(i-23,j-9)<=8.2||Math.hypot(i-34,j-13)<=6.2||(i>=13&&i<=34&&j>=12&&j<=19);
+    for(let j=0;j<32;j++)for(let i=0;i<48;i++)if(inside(i,j)&&!(inside(i-1,j)&&inside(i+1,j)&&inside(i,j-1)&&inside(i,j+1)))dot(x,i,j,C.cream);
+    poly(x,[[27,12],[19,24],[24,24],[21,32],[32,20],[26,20],[30,12]],C.red)}
+};
+const TOOLS=[
+ {id:'camp',name:'Back to Camp',lead:'Get back to camp.',desc:'Mark it, walk out, follow the arrow home.',hero:true},
+ {id:'daylight',name:'Daylight',lead:'Know your daylight.',desc:'Sunrise, sunset and time left, no signal needed.'},
+ {id:'level',name:'Level',lead:'Check what is flat.',desc:'Bubble level plus slope in degrees and percent.'},
+ {id:'convert',name:'Converter',lead:'Switch units fast.',desc:'Miles, feet, pounds, gallons, degrees F and more.'},
+ {id:'storm',name:'Storm Timer',lead:'Count to the storm.',desc:'Flash to thunder tells you how far it is.'}
+];
+
+/* ===== Views ===== */
+const view=$('#view'),hdr=$('#hdr'),backBtn=$('#back');
+let cleanup=null,tick=null;
+function every(ms,fn){tick=setInterval(fn,ms);fn()}
+function fmtDist(m,imp){
+  if(imp){const ft=m*3.28084;return ft<528?[Math.round(ft)+'',' FT']:[(m/1609.344).toFixed(m<16093?2:1),' MI']}
+  return m<1000?[Math.round(m)+'',' M']:[(m/1000).toFixed(m<10000?2:1),' KM'];
+}
+function fmtTime(ms){return new Date(Math.round(ms/60000)*60000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function fmtDur(ms){ms=Math.max(0,Math.round(ms/1000));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;return h?`${h}H ${pad(m)}M`:`${m}M ${pad(s)}S`}
+
+function home(){
+  hdr.innerHTML='<canvas id="ttl"></canvas>';backBtn.classList.remove('on');
+  view.innerHTML=`<p class="sub">Offline field tools. Everything runs on your phone, no signal needed.</p><span class="chip" id="offChip">Checking offline cache...</span><div class="grid" id="grid"></div>`;
+  pxText($('#ttl'),APP_NAME,3,C.cream,window.innerWidth-90);
+  const g=$('#grid');
+  TOOLS.forEach(t=>{const b=document.createElement('button');b.className='card'+(t.hero?' hero':'');b.innerHTML=`<canvas></canvas><p><b>${t.lead}</b> ${t.desc}</p>`;b.setAttribute('aria-label',t.name+'. '+t.lead+' '+t.desc);
+    b.onclick=()=>{location.hash='#/'+t.id};g.appendChild(b);ICONS[t.id==='convert'?'convert':t.id]($('canvas',b))});
+  updateChip();
+}
+function updateChip(){const c=$('#offChip');if(!c)return;
+  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){c.textContent='Offline cache needs a web link (https)';return}
+  navigator.serviceWorker.ready.then(()=>{const c2=$('#offChip');if(c2){c2.textContent='Ready for offline use';c2.classList.add('ok')}}).catch(()=>{})}
+
+function toolShell(t){hdr.textContent=t.name;backBtn.classList.add('on')}
+
+/* ---- 1. Back to Camp ---- */
+function mountCamp(){
+  toolShell(TOOLS[0]);
+  let spots=store.get('spots',[]),active=Math.min(store.get('activeSpot',0),Math.max(0,spots.length-1)),imp=store.get('imperial',true);
+  view.innerHTML=`<div class="panel center"><div style="width:100%;font:600 13px var(--mono)" id="gps"></div>
+    <canvas id="arrow" style="margin:10px 0 4px"></canvas><div class="big" style="margin-top:6px"><canvas id="dist"></canvas></div><div id="sub" style="margin-top:10px;font:600 14px var(--mono);color:var(--gray);text-align:center;min-height:20px"></div></div>
+    <div class="seg" id="units" style="margin-top:12px"><button data-u="1">MI / FT</button><button data-u="0">KM / M</button></div>
+    <div id="sens" style="margin-top:12px"></div><div id="notes"></div>
+    <div class="panel"><h3>Heading</h3><div class="row" style="gap:14px"><canvas id="rose"></canvas><div style="flex:1"><canvas id="hdg"></canvas><div id="hdgSub" style="font:600 13px var(--mono);color:var(--gray);margin-top:8px;line-height:1.5"></div></div></div></div>
+    <div class="panel"><h3>Saved spots (max 3)</h3><div class="spots" id="spots"></div>
+    <div class="row"><input class="txt" id="nm" maxlength="14" placeholder="Name" aria-label="Spot name" autocomplete="off"></div>
+    <button class="btn red" id="mark" style="margin-top:10px">Mark Camp here</button><div id="markNote" class="note"></div></div>`;
+  Loc.start();if(!Orient.need)Orient.enable();
+  const save=()=>{store.set('spots',spots);store.set('activeSpot',active)};
+  function defaultName(){const used=spots.map(s=>s.name);for(const n of ['Camp','Spot 2','Spot 3'])if(!used.includes(n))return n;return 'Spot'}
+  function renderSpots(){const el=$('#spots');el.innerHTML='';
+    if(!spots.length)el.innerHTML='<span class="note" style="margin:0">Nothing saved yet. Stand at camp, wait for a good GPS fix, then tap Mark.</span>';
+    spots.forEach((s,i)=>{const d=document.createElement('div');d.className='spot'+(i===active?' on':'');
+      d.innerHTML=`<button data-s="${i}"></button><button class="x" data-x="${i}" aria-label="Delete spot">X</button>`;d.firstChild.textContent=s.name;
+      d.firstChild.onclick=()=>{active=i;save();renderSpots()};
+      d.lastChild.onclick=()=>{if(confirm('Delete "'+s.name+'"?')){spots.splice(i,1);active=Math.max(0,Math.min(active,spots.length-1));save();renderSpots()}};el.appendChild(d)});
+    const full=spots.length>=3;$('#mark').disabled=full;$('#nm').disabled=full;$('#nm').value=full?'':($('#nm').value||defaultName());
+    $('#mark').textContent=full?'3 spots saved (delete one)':'Mark '+($('#nm').value||'Camp')+' here'}
+  $('#nm').oninput=()=>{$('#mark').textContent='Mark '+($('#nm').value||'Camp')+' here'};
+  $('#mark').onclick=()=>{const f=Loc.fix;if(!f){$('#markNote').textContent='No GPS fix yet. Wait for the GPS line at the top to show an accuracy.';return}
+    spots.push({name:($('#nm').value.trim()||defaultName()),lat:f.lat,lon:f.lon,acc:f.acc,t:Date.now()});active=spots.length-1;save();$('#nm').value='';renderSpots();
+    $('#markNote').textContent=f.acc>30?`Saved, but the fix was rough (+/-${Math.round(f.acc)} m). For a better mark, stand in the open and re-mark once accuracy is under 15 m.`:`Saved at +/-${Math.round(f.acc)} m accuracy.`};
+  const seg=$('#units');const setUnits=()=>[...seg.children].forEach(b=>b.classList.toggle('on',(b.dataset.u==='1')===imp));
+  seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;imp=b.dataset.u==='1';store.set('imperial',imp);setUnits()};setUnits();renderSpots();
+  function drawArrow(angle){
+    raster($('#arrow'),88,3,angle,(x,y)=>{if(y>=-38&&y<-4&&Math.abs(x)<=(y+38)*0.62)return C.red;if(y>=-4&&y<=30&&Math.abs(x)<=6)return C.cream;if(y>26&&y<=34&&Math.abs(x)<=14&&Math.abs(x)>=6&&y-26<=(Math.abs(x)-5)*.9)return C.cream;return 0},
+      (dx,dy)=>{const r=Math.hypot(dx,dy);if(r>=41.2&&r<=42.4)return C.dim;const a=norm360(Math.atan2(dx,-dy)*r2d);if(r>42.4&&r<46&&Math.abs(((a+22.5)%45)-22.5)*r*d2r<1)return (a<2||a>358)?C.cream:C.gray;return 0});
+  }
+  function drawRose(hd){
+    const x=raster($('#rose'),84,2,hd==null?0:-hd,(lx,ly)=>{const r=Math.hypot(lx,ly);
+      if(ly<0&&ly>-21&&Math.abs(lx)<=5*(1+ly/21))return C.red;if(ly>=0&&ly<21&&Math.abs(lx)<=5*(1-ly/21))return C.gray;
+      if(r>=36&&r<=37.3)return C.cream;const a=norm360(Math.atan2(lx,-ly)*r2d);
+      const nr=(step,minr,col)=>r>minr&&r<36&&Math.abs(((a+step/2)%step)-step/2)*r*d2r<0.75?col:0;
+      return nr(90,28,C.cream)||nr(30,32,C.cream)||nr(10,34.4,C.gray)||0},
+      (dx,dy)=>(dy<=-38&&dy>=-41.5&&Math.abs(dx)<=(41.5+dy)+0.5)?C.cream:0);
+    if(hd!=null)[['N',0,C.red],['E',90,C.cream],['S',180,C.cream],['W',270,C.cream]].forEach(([ch,a,col])=>{const ang=(a-hd)*d2r;glyph(x,ch,Math.round(41.5+25*Math.sin(ang)-2.5),Math.round(41.5-25*Math.cos(ang)-3.5),col)});
+  }
+  function update(){
+    sensorPanel($('#sens'),true);
+    const f=Loc.fix,sp=spots[active],o=Orient.heading();
+    const gps=$('#gps');
+    if(f){const q=f.acc<=15?'g':(f.acc<=50?'a':'r');gps.innerHTML=`<span class="dot ${q}"></span>GPS +/-${Math.round(f.acc)} m`;}
+    else gps.innerHTML=`<span class="dot"></span>${Loc.err==='denied'?'Location blocked':Loc.err==='unsupported'?'No GPS on this device':Loc.err==='unavailable'?'GPS unavailable':'Waiting for GPS...'}`;
+    let decl=null;const ref=f||store.get('lastLoc',null);if(ref)decl=Mag.decl(ref.lat,ref.lon);
+    let hd=null,src=null;
+    if(o!=null&&decl!=null){hd=norm360(o+decl);src='compass'}else if(f&&f.hdg!=null&&!isNaN(f.hdg)&&f.spd>0.7){hd=f.hdg;src='gps'}
+    drawRose(hd);pxText($('#hdg'),hd==null?'--':Math.round(hd)+'° '+cardinal(hd),4,C.cream,170);
+    $('#hdgSub').innerHTML=hd==null?'No heading yet':(src==='compass'?'Compass (true north)<br>Declination '+(decl>=0?'+':'')+decl.toFixed(1)+'° '+(decl>=0?'E':'W'):'From your walking direction');
+    const notes=[];
+    if(!sp){drawArrow(0);pxText($('#dist'),'-- --',5,C.dim,330);$('#sub').textContent='Mark your camp to get an arrow';
+      notes.push(['','Back to Camp saves a GPS point, then points you home. Works with no cell service. Mark camp <b>before</b> you walk away.'])}
+    else{
+      let m=null,b=null;
+      if(f){m=distance(f.lat,f.lon,sp.lat,sp.lon);b=bearing(f.lat,f.lon,sp.lat,sp.lon)}
+      if(m==null){drawArrow(0);pxText($('#dist'),'-- --',5,C.dim,330);$('#sub').textContent='Waiting for GPS to see where you are'}
+      else{const [v,u]=fmtDist(m,imp);pxText($('#dist'),v+u,6,C.cream,330);
+        const within=m<Math.max(8,f.acc*1.2);
+        if(hd!=null){drawArrow(b-hd);$('#sub').textContent=within?'You are at '+sp.name+' (within GPS error)':sp.name+' is '+Math.round(b)+'° '+cardinal(b)}
+        else{drawArrow(0);$('#sub').innerHTML=sp.name+': bearing <b style="color:#fff">'+Math.round(b)+'° '+cardinal(b)+'</b> (true north)'}
+        if(f.acc>50)notes.push(['bad',`GPS is poor (+/-${Math.round(f.acc)} m). Distance and arrow can wander. Move to open sky and give it a minute.`]);
+        else if(f.acc>25)notes.push(['warn',`GPS accuracy is only fair (+/-${Math.round(f.acc)} m). Trust the arrow less when you are close to camp.`]);
+        if(within&&f.acc<=50)notes.push(['warn','Within GPS error of camp. The arrow may spin; look around.']);
+        if(hd==null)notes.push(['warn','Compass heading unavailable, so there is no live arrow. Face the bearing above using any compass, or start walking: while moving I can use your GPS direction of travel.']);
+        if(src==='gps')notes.push(['warn','Using your walking direction instead of the compass. Keep moving; the arrow is not valid while standing still.']);
+      }
+      if(sp&&Orient.state()==='live'&&Orient.acc!=null&&(Orient.acc<0||Orient.acc>25))notes.push(['warn','Compass says it needs calibration. Wave the phone in a figure 8, and keep it away from metal and magnets.']);
+    }
+    if(Loc.err==='denied')notes.push(['bad','Location permission was denied. Allow location for this site in your browser or phone settings, then reload.']);
+    else if(!f&&Loc.err==='timeout')notes.push(['warn','No GPS fix yet. Go outside with a clear view of the sky; the first fix with no signal can take a few minutes.']);
+    const html=notes.map(n=>`<p class="note ${n[0]}">${n[1]}</p>`).join('');const nb=$('#notes');if(nb._h!==html){nb._h=html;nb.innerHTML=html}
+  }
+  every(150,update);
+  return ()=>{Loc.stop()};
+}
+
+/* ---- 2. Daylight ---- */
+function mountDaylight(){
+  toolShell(TOOLS[1]);
+  let loc=store.get('lastLoc',null),manual=store.get('manualLoc',null),useManual=store.get('useManual',false);
+  view.innerHTML=`<div class="panel"><div id="where" style="font:600 13px var(--mono);color:var(--gray)"></div><canvas id="arc" style="margin:10px auto 6px;width:100%"></canvas>
+    <div class="big"><canvas id="left"></canvas></div><div id="leftSub" style="text-align:center;font:600 14px var(--mono);color:var(--gray);min-height:20px;margin-top:6px"></div></div>
+    <div class="panel" id="times"></div><div id="dnote"></div>
+    <div class="panel"><h3>Location</h3><button class="btn" id="gpsBtn">Use my GPS location</button><div class="coords"><div><p class="lbl">Latitude</p><input class="txt" id="lat" inputmode="decimal" placeholder="38.58" autocomplete="off"></div><div><p class="lbl">Longitude</p><input class="txt" id="lon" inputmode="decimal" placeholder="-121.49" autocomplete="off"></div></div>
+    <button class="btn" id="setM" style="margin-top:10px">Use these numbers</button><div id="lmsg" class="note"></div></div>`;
+  const cur=()=>(useManual&&manual)?{lat:manual.lat,lon:manual.lon,src:'manual'}:(loc?{lat:loc.lat,lon:loc.lon,src:loc.src,t:loc.t}:(manual?{lat:manual.lat,lon:manual.lon,src:'manual'}:null));
+  const c0=cur();if(c0){$('#lat').value=c0.lat.toFixed(4);$('#lon').value=c0.lon.toFixed(4)}
+  $('#gpsBtn').onclick=()=>{$('#lmsg').textContent='Getting GPS... (can take a minute with no signal)';Loc.once((err,c)=>{if(err){$('#lmsg').className='note warn';$('#lmsg').textContent={denied:'Location is blocked. Allow it in settings or type your coordinates below.',timeout:'No GPS fix yet. Try outside, or type coordinates below.',unavailable:'GPS unavailable. Type coordinates below.',unsupported:'No GPS here. Type coordinates below.'}[err]}
+    else{loc=store.get('lastLoc',null);useManual=false;store.set('useManual',false);$('#lat').value=c.latitude.toFixed(4);$('#lon').value=c.longitude.toFixed(4);$('#lmsg').className='note';$('#lmsg').textContent='Location updated.'}})};
+  $('#setM').onclick=()=>{const la=parseFloat($('#lat').value.replace(',','.')),lo=parseFloat($('#lon').value.replace(',','.'));
+    if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){$('#lmsg').className='note bad';$('#lmsg').textContent='Latitude must be -90 to 90 and longitude -180 to 180 (west and south are negative).';return}
+    manual={lat:la,lon:lo};useManual=true;store.set('manualLoc',manual);store.set('useManual',true);$('#lmsg').className='note';$('#lmsg').textContent='Saved. Using your typed location.'};
+  if(!loc&&!manual)Loc.once((err,c)=>{if(!err){loc=store.get('lastLoc',null);$('#lat').value=c.latitude.toFixed(4);$('#lon').value=c.longitude.toFixed(4)}});
+  function arc(frac,night){const cv=$('#arc'),x=surf(cv,112,62,0);cv.style.imageRendering='pixelated';cv.style.maxWidth='336px';cv.style.height='auto';
+    const cx=56,cy=48,R=42;
+    for(let a=0;a<=180;a+=5){const r=a*d2r;dot(x,cx-R*Math.cos(r),cy-R*Math.sin(r),C.cream,2,2)}
+    dot(x,6,cy,C.cream,100,1);
+    for(let j=0;j<10;j++)for(let i=0;i<112;i++){const p=j<3?2:(j<6?4:(j<8?8:16));if((i+j)%2===0&&((i/2|0)%(p/2)===0||p===2))dot(x,i,cy+1+j,C.dim)}
+    glyph(x,'E',6,cy+3,C.cream);glyph(x,'S',cx-2,cy+3,C.cream);glyph(x,'W',100,cy+3,C.cream);
+    if(frac!=null){const a=Math.PI*frac,sx=cx-R*Math.cos(a),sy=cy-R*Math.sin(a);
+      if(night)circ(x,sx,Math.min(sy,cy+6),3.2,C.dim,false,1.3);
+      else{circ(x,sx,sy,4,C.red,true);[[0,-7],[0,7],[-7,0],[7,0],[5,5],[-5,5],[5,-5],[-5,-5]].forEach(([a2,b2])=>dot(x,sx+a2*.85,sy+b2*.85,C.red,1,1))}}}
+  function update(){
+    const L=cur(),now=Date.now(),dt=new Date(now);
+    if(!L){$('#where').textContent='No location yet';$('#times').innerHTML='<p class="note" style="margin:0">Tap <b>Use my GPS location</b> or type your latitude and longitude below. Your last location is remembered for next time.</p>';pxText($('#left'),'-- --',5,C.dim,330);arc(null);return}
+    $('#where').innerHTML=`<span class="dot ${L.src==='gps'?'g':'a'}"></span>${L.src==='gps'?'Last GPS fix':'Typed location'}: ${L.lat.toFixed(3)}, ${L.lon.toFixed(3)}${L.t?' ('+fmtDur(now-L.t).toLowerCase()+' ago)':''}`;
+    const Y=dt.getFullYear(),M=dt.getMonth(),D=dt.getDate(),s=solarDay(Y,M,D,L.lat,L.lon);
+    const tmw=solarDay(...(()=>{const n=new Date(Y,M,D+1);return [n.getFullYear(),n.getMonth(),n.getDate()]})(),L.lat,L.lon);
+    const el=sunElevation(now,L.lat,L.lon);
+    const T=(lab,v,flag)=>`<div class="stat"><span>${lab}</span><span>${v?fmtTime(v):flag}</span></div>`;
+    const polarTxt=s.sunFlag==='never'?'No sunrise today':'Sun stays up';
+    $('#times').innerHTML=T('Sunrise',s.rise,polarTxt)+T('Solar noon',s.noon)+T('Sunset',s.set,polarTxt)+T('Civil dusk',s.dusk,s.civFlag==='never'?'No civil dusk (stays dark)':'No dusk (stays light)')
+      +`<div class="stat"><span>Sun height now</span><span>${el.toFixed(1)}° ${el>0?'above':'below'} horizon</span></div>`;
+    let main='--',sub='',frac=null,night=false;
+    if(s.sunFlag==='never'){main='NO SUN';sub='Polar night: the sun stays below the horizon all day';night=true;frac=0.5}
+    else if(s.sunFlag==='always'){main='SUN UP';sub='Midnight sun: the sun does not set today';frac=Math.max(0,Math.min(1,0.5+((((new Date(now).getUTCHours()*60+new Date(now).getUTCMinutes())+sunParams(julian(now)).eq+4*L.lon)%1440+1440)%1440/4-180)/360))}
+    else if(now<s.rise){main=fmtDur(s.rise-now);sub='until sunrise ('+fmtTime(s.rise)+')';night=true;frac=0;if(s.dawn&&now>s.dawn)sub+=' - twilight now'}
+    else if(now<s.set){main=fmtDur(s.set-now);sub='of daylight left (sunset '+fmtTime(s.set)+')';frac=(now-s.rise)/(s.set-s.rise);if(s.dusk)sub+=' + '+fmtDur(s.dusk-s.set).toLowerCase()+' twilight'}
+    else{night=true;frac=1;const nx=tmw.rise;main=nx?fmtDur(nx-now):'--';sub=(s.dusk&&now<s.dusk?'twilight left '+fmtDur(s.dusk-now)+'. ':'')+'until sunrise tomorrow'+(nx?' ('+fmtTime(nx)+')':'')}
+    pxText($('#left'),main,6,night?C.gray:C.cream,300);$('#leftSub').textContent=sub;arc(frac,night);
+    const n=[];
+    if(s.sunFlag)n.push('<p class="note warn">Near the poles the sun can stay up or down for days. Times that do not exist are shown as text instead.</p>');
+    n.push('<p class="note">Times are for your phone clock and time zone, from the NOAA solar equations. Terrain (hills, canyons) will make real sunset earlier than shown. Accurate to about a minute.</p>');
+    const nb=$('#dnote'),h=n.join('');if(nb._h!==h){nb._h=h;nb.innerHTML=h}
+  }
+  every(1000,update);
+  return ()=>{};
+}
+
+/* ---- 3. Level ---- */
+function mountLevel(){
+  toolShell(TOOLS[2]);
+  let mode=store.get('levelMode','flat'),zero=store.get('levelZero',{fx:0,fy:0,e:0}),u=null;
+  view.innerHTML=`<div class="seg" id="mode"><button data-m="flat">FLAT</button><button data-m="edge">EDGE / SLOPE</button></div><div id="sens" style="margin-top:12px"></div>
+    <div class="panel center"><canvas id="lv"></canvas><div class="big" style="margin-top:8px"><canvas id="ang"></canvas></div><div id="lsub" style="font:600 14px var(--mono);color:var(--gray);text-align:center;min-height:20px;margin-top:6px"></div><div id="status" style="margin-top:8px"></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="zero">Set zero here</button><button class="btn sm" id="clr" style="min-width:110px">Clear zero</button></div><div id="lnote"></div>`;
+  if(!Orient.need)Orient.enable();
+  const seg=$('#mode'),setM=()=>[...seg.children].forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('levelMode',mode);setM()};setM();
+  const curU=()=>u;
+  $('#zero').onclick=()=>{if(!u)return;if(mode==='flat'){zero.fx=u[0];zero.fy=u[1]}else zero.e=Math.asin(Math.max(-1,Math.min(1,u[1])))*r2d;store.set('levelZero',zero)};
+  $('#clr').onclick=()=>{if(mode==='flat'){zero.fx=0;zero.fy=0}else zero.e=0;store.set('levelZero',zero)};
+  function update(){
+    sensorPanel($('#sens'),false);
+    const live=Orient.state()==='live'&&Orient.beta!=null;
+    if(live){const n=gravityUp(Orient.beta,Orient.gamma);u=u?u.map((v,i)=>v+0.35*(n[i]-v)):n}
+    const note=[];let tilt=0,ok=false;const cv=$('#lv');
+    if(mode==='flat'){
+      const x=surf(cv,96,96,3);circ(x,47.5,47.5,46,C.cream,false,1.3);dot(x,4,47,C.dim,88,1);dot(x,47,4,C.dim,1,88);circ(x,47.5,47.5,10,C.gray,false,1);
+      if(live){const dx=u[0]-zero.fx,dy=u[1]-zero.fy;tilt=Math.asin(Math.min(1,Math.hypot(dx,dy)))*r2d;ok=tilt<0.5;
+        const k=Math.min(1,tilt/10)*36,a=Math.atan2(dx,dy),bx=47.5+k*Math.sin(a),by=47.5-k*Math.cos(a);circ(x,bx,by,8,ok?C.green:C.red,true);dot(x,bx-3,by-3,'#ffffff55',2,1);
+        if(u[2]<0.8)note.push(['warn',u[2]<0?'Phone is face down.':'Lay the phone flat, screen up, for FLAT mode. Use EDGE mode to check a slope or a vertical surface.'])}
+      else circ(x,47.5,47.5,8,C.dim,true);
+      pxText($('#ang'),live?tilt.toFixed(1)+'°':'--',7,ok?C.green:C.cream,330);$('#lsub').textContent=live?'off level (bubble moves to the high side)':'';
+    }else{
+      const x=surf(cv,96,96,3);let ang=0;
+      if(live){ang=Math.asin(Math.max(-1,Math.min(1,u[1])))*r2d-zero.e;ok=Math.abs(ang)<0.5}
+      for(let i=6;i<90;i+=4)dot(x,i,47,C.dim,2,1);
+      raster(cv,96,3,live?-ang:0,(lx,ly)=>{if(Math.abs(lx)<=40&&Math.abs(ly)<=3)return Math.abs(lx)<=5?(ok?C.green:C.red):C.cream;if(Math.abs(lx)<=40&&Math.abs(lx)>=36&&Math.abs(ly)<=8)return C.cream;return 0},
+        (dx,dy)=>(Math.abs(dy+0.5)<=0.5&&Math.abs(dx)<44&&(Math.round(dx)%4===0))?C.dim:0);
+      const grade=Math.tan(ang*d2r)*100;
+      pxText($('#ang'),live?Math.abs(ang).toFixed(1)+'°':'--',7,ok?C.green:C.cream,330);
+      $('#lsub').innerHTML=live?`<b style="color:#fff;font-size:18px">${Math.abs(grade).toFixed(1)}% grade</b> &nbsp;${ok?'level':(ang>0?'top end higher':'top end lower')}`:'';
+      if(live&&Math.abs(u[1])>0.92)note.push(['warn','Phone is standing on its end. Lay it on its long edge along the slope (or flat with the long side along it).']);
+      note.push(['','Rest the <b>long edge</b> of the phone along the surface you are measuring.']);
+    }
+    $('#status').innerHTML=live&&ok?'<span class="pill g">LEVEL</span>':'';
+    note.push(['','Phone sensors are good to about 0.5-1°. Set zero on a surface you trust is flat, then flip the phone 180° to check: both readings should agree.']);
+    const nb=$('#lnote'),h=note.map(n=>`<p class="note ${n[0]}">${n[1]}</p>`).join('');if(nb._h!==h){nb._h=h;nb.innerHTML=h}
+  }
+  every(80,update);
+  return ()=>{};
+}
+
+/* ---- 4. Converter ---- */
+const PAIRS=[
+ {a:'mi',b:'km',f:x=>x*1.609344,r:x=>x/1.609344},{a:'ft',b:'m',f:x=>x*0.3048,r:x=>x/0.3048},
+ {a:'lb',b:'kg',f:x=>x*0.45359237,r:x=>x/0.45359237},{a:'oz',b:'g',f:x=>x*28.349523125,r:x=>x/28.349523125},
+ {a:'gal',b:'L',f:x=>x*3.785411784,r:x=>x/3.785411784},{a:'fl oz',b:'mL',f:x=>x*29.5735295625,r:x=>x/29.5735295625},
+ {a:'°F',b:'°C',f:x=>(x-32)*5/9,r:x=>x*9/5+32},{a:'mph',b:'km/h',f:x=>x*1.609344,r:x=>x/1.609344}];
+function fmtNum(v){if(!isFinite(v))return '';if(v===0)return '0';const s=Number(v.toPrecision(8));return Math.abs(s)>=1e15||Math.abs(s)<1e-7?s.toExponential(4):String(s)}
+function mountConvert(){
+  toolShell(TOOLS[3]);let sel=Math.min(store.get('pair',0),PAIRS.length-1);
+  view.innerHTML=`<div class="pairs" id="pairs"></div>
+    <div class="conv-in"><input id="ia" inputmode="decimal" autocomplete="off" aria-label="From"><span class="u" id="ua"></span><button class="btn sm" id="sa" aria-label="Plus or minus" style="min-width:48px">+/-</button></div>
+    <div class="conv-in"><input id="ib" inputmode="decimal" autocomplete="off" aria-label="To"><span class="u" id="ub"></span><button class="btn sm" id="sb" aria-label="Plus or minus" style="min-width:48px">+/-</button></div>
+    <p class="note">Type in either box. US gallons and US fluid ounces. Works with no signal.</p>`;
+  const pe=$('#pairs');PAIRS.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.a.toUpperCase()+' / '+p.b.toUpperCase();b.onclick=()=>{sel=i;store.set('pair',i);paint();conv('ia')};pe.appendChild(b)});
+  const num=s=>{s=s.trim().replace(',','.');if(s===''||s==='-'||s==='.'||s==='-.')return null;const v=Number(s);return isNaN(v)?null:v};
+  function conv(from){const p=PAIRS[sel],src=$('#'+from),dst=$(from==='ia'?'#ib':'#ia'),v=num(src.value);dst.value=v==null?'':fmtNum(from==='ia'?p.f(v):p.r(v))}
+  function paint(){const p=PAIRS[sel];[...pe.children].forEach((b,i)=>b.classList.toggle('on',i===sel));$('#ua').textContent=p.a;$('#ub').textContent=p.b}
+  $('#ia').oninput=()=>conv('ia');$('#ib').oninput=()=>conv('ib');
+  const flip=(id,from)=>{const e=$('#'+id);e.value=e.value.startsWith('-')?e.value.slice(1):'-'+e.value;conv(from)};
+  $('#sa').onclick=()=>flip('ia','ia');$('#sb').onclick=()=>flip('ib','ib');
+  paint();$('#ia').value='1';conv('ia');
+  return ()=>{};
+}
+
+/* ---- 5. Storm Timer ---- */
+function mountStorm(){
+  toolShell(TOOLS[4]);
+  let hist=store.get('storm',[]).filter(h=>Date.now()-h.t<4*3600e3),phase='idle',t0=0,res=null;
+  view.innerHTML=`<button class="tbig" id="big"></button><div id="cancelRow"></div><div class="panel center" id="result" style="display:none"></div><div class="panel" id="hp"><h3>Last strikes</h3><div id="hist"></div></div>
+    <p class="note"><b>30-second rule:</b> if thunder follows the flash in 30 seconds or less (about 6 miles), get inside a building or hard-topped vehicle now. Wait 30 minutes after the last thunder before heading out. If you can hear thunder you can be struck.</p>
+    <p class="note">Count from the flash to the bang: miles = seconds / 5, kilometers = seconds / 3. Different flashes may be different parts of the storm, so watch the trend over several.</p>`;
+  const big=$('#big');
+  function level(s){return s<=30?['r','SEEK SHELTER NOW']:s<=60?['a','STORM IN RANGE - BE READY']:['g','NOT CLOSE - KEEP WATCHING']}
+  function renderHist(){const h=$('#hist');if(!hist.length){h.innerHTML='<p class="note" style="margin:0">No readings yet. Tap at the flash, tap again at the thunder.</p>';return}
+    let html='<div class="hist">';[...hist].reverse().slice(0,5).forEach((e,i,arr)=>{const prev=arr[i+1];let tr='<span class="tr-s">first</span>';
+      if(prev){const d=e.s-prev.s;tr=d<=-3?'<span class="tr-c">CLOSER '+d.toFixed(0)+'s</span>':d>=3?'<span class="tr-a">AWAY +'+d.toFixed(0)+'s</span>':'<span class="tr-s">STEADY</span>'}
+      html+=`<span class="t">${fmtTime(e.t)}</span><span>${e.s.toFixed(1)} s  ${(e.s/5).toFixed(1)} mi / ${(e.s/3).toFixed(1)} km</span>${tr}`});
+    h.innerHTML=html+'</div>';
+  }
+  function trendLine(){const r=hist.slice(-3);if(r.length<2)return '';const first=r[0],last=r[r.length-1];if(last.t-first.t>45*60e3)return '';const d=last.s-first.s;
+    return d<=-3?'<p style="margin:8px 0 0;font:700 15px var(--mono);color:#ff7a66">APPROACHING (down '+Math.abs(d).toFixed(0)+' s)</p>':d>=3?'<p style="margin:8px 0 0;font:700 15px var(--mono);color:var(--green)">MOVING AWAY (up '+d.toFixed(0)+' s)</p>':'<p style="margin:8px 0 0;font:700 15px var(--mono);color:var(--gray)">HOLDING STEADY</p>'}
+  function paint(){
+    const rb=$('#result'),cr=$('#cancelRow');
+    if(phase==='idle'){big.className='tbig';big.innerHTML='<span>TAP AT THE FLASH</span><span style="font-size:13px;color:var(--gray);font-weight:600">then tap again at the thunder</span>';cr.innerHTML='';if(!res)rb.style.display='none'}
+    else if(phase==='running'){big.className='tbig run';big.innerHTML='<canvas id="clk"></canvas><span style="font-size:18px">TAP AT THE THUNDER</span>';cr.innerHTML='<button class="btn sm" id="cx" style="margin-top:10px;width:100%">Cancel (no thunder heard)</button>';$('#cx').onclick=()=>{phase='idle';paint()};rb.style.display='none'}
+    if(res){const [lv,txt]=level(res.s);rb.style.display='flex';rb.innerHTML=`<canvas id="rs"></canvas><div style="font:700 17px var(--mono);margin:10px 0">${(res.s/5).toFixed(1)} MI &nbsp;/&nbsp; ${(res.s/3).toFixed(1)} KM</div><span class="pill ${lv}">${txt}</span>${res.s<=60?'<p class="note" style="text-align:center">Wait 30 minutes after the last thunder before leaving shelter.</p>':''}${trendLine()}`;pxText($('#rs'),res.s.toFixed(1)+' S',6,{r:C.red,a:C.amber,g:C.green}[lv],300)}
+    renderHist();
+  }
+  big.onclick=()=>{if(phase==='running'){const s=Math.round((performance.now()-t0)/100)/10;res={s};hist.push({t:Date.now(),s});hist=hist.slice(-20);store.set('storm',hist);phase='idle'}else{phase='running';t0=performance.now();res=null}paint()};
+  paint();
+  every(100,()=>{if(phase==='running'){const c=$('#clk');if(c)pxText(c,((performance.now()-t0)/1000).toFixed(1)+' S',6,C.amber,300)}});
+  return ()=>{};
+}
+
+/* ---- About ---- */
+function mountAbout(){
+  hdr.textContent='About';backBtn.classList.add('on');
+  const ls=Orient.need?'iPhone/iPad':'this device';
+  view.innerHTML=`<div class="panel"><h3>${APP_NAME} v${VERSION}</h3>
+   <p class="body"><b>Not a substitute for training or emergency services.</b> This is a convenience tool. Carry a paper map, a real compass, and tell someone your plan.</p>
+   <p class="body"><b>Works offline.</b> After the first load over the internet, this page is stored on your phone and opens with no signal. It makes no network requests. GPS, compass and level use sensors built into your phone.</p>
+   <p class="body"><b>Install it.</b> iPhone: Safari &gt; Share &gt; Add to Home Screen. Android: Chrome menu &gt; Install app / Add to Home screen. Open it once online first.</p>
+   <p class="body"><b>Limits.</b> Phone GPS can be off by 5-50 m, worse in canyons and under trees. Compass needs calibration (figure-8) and drifts near metal. The compass arrow assumes the phone is held roughly flat. The compass is corrected to true north with the built-in World Magnetic Model (2025-2030). Sunrise and sunset ignore hills. Storm distance from counting is approximate. Barometer and weather warnings are not included in v1.</p>
+   <p class="body">Your saved spots, last location and settings stay on this phone only (browser storage). Clearing site data erases them.</p></div>`;
+  return ()=>{};
+}
+
+/* ===== 8-bit menu: home 3x3 categories, category lists, coming-soon screens ===== */
+const PAL={'.':null,'k':'#000000','w':'#fcfcfc','r':'#f83800','R':'#a01000','o':'#c84c0c','O':'#f8b800','y':'#f8d878','b':'#c8642c','B':'#7c3c00',
+'g':'#00a800','G':'#58d854','d':'#005800','s':'#5c94fc','S':'#bcdcfc','n':'#2038ec','e':'#7c7c7c','l':'#bcbcbc','p':'#f87858','t':'#d8a050','u':'#f0d090','q':'#c89850','v':'#4a280c','m':'#2878c8','M':'#60b0f0'};
+function sprite(cv,rows,scale,pal){
+  pal=pal||PAL;const h=rows.length,w=Math.max(...rows.map(r=>r.length)),x=surf(cv,w,h,scale);
+  rows.forEach((r,j)=>[...r].forEach((ch,i)=>{const c=pal[ch];if(c)dot(x,i,j,c)}));
+  cv.setAttribute('aria-hidden','true');
+}
+function fitScale(rows,box,max){const m=Math.max(rows.length,...rows.map(r=>r.length));const f=Math.floor(box/m);if(f>=1)return Math.min(max,f);
+  // sprite is bigger than the box even at 1x: shrink with nearest-neighbour so it still fits, keeping pixels crisp
+  const k=box/m,w=Math.max(...rows.map(r=>r.length)),h=rows.length,nw=Math.max(1,Math.round(w*k)),nh=Math.max(1,Math.round(h*k)),o=[];
+  for(let y=0;y<nh;y++){let r='';for(let x=0;x<nw;x++){const sy=Math.min(h-1,Math.floor((y+0.5)/k)),sx=Math.min(w-1,Math.floor((x+0.5)/k));r+=(rows[sy][sx]||'.')}o.push(r)}
+  o.scaled=true;return o}
+const _fitScale=fitScale;fitScale=function(rows,box,max){const r=_fitScale(rows,box,max);return r};
+function spriteFit(cv,rows,box,max){const r=fitScale(rows,box,max);if(Array.isArray(r))sprite(cv,r,1);else sprite(cv,rows,r)}
+const SPR={
+explorer:['.....rr.....','....rrrr....','...mmmmmm...','..mMmMmMmm..','.mMmMmMmMmm.','.mmmmmmmmmm.','.MMMMMMMMMM.','.MMmMMmMMmM.','.kkkkkkkkkk.','.kttkttkttk.','.kttttttttk.','..ttkttktt..','...tttttt...','..rrrrrrrr..','.orrrrrrrro.','.o.rrrrrr.o.','...bbbbbb...','...bb..bb...','...BB..BB...','..BBB..BBB..'],
+signpost:['.....ww.....','....wrrw....','...wrrrrw...','wwwwwwwwwwww','wkkkkkkkkkkw','wkkORRkkkkkw','wkkkkkkkkkkw','wwwwwwwwwwww','.....bb.....','.....bb.....','.....bb.....','.....bb.....','.....bb.....','....BBBB....','...BBBBBB...','..BBBBBBBB..'],
+compass:['.............r...r..............','.............rr..r..............','.............r.r.r..............','.............r..rr..............','.............r...r..............','................................','...............ww...............','............wwwwwwww............','..........www......www..........','.........ww..........ww.........','........wwl....rr....lww........','........w..l...rr...l..w........','.......ww......rr......ww.......','w...w..w......rrrr......w..wwww.','w...w..w......rrrr......w..w....','w.w.w.ww......rkkr......ww.www..','ww.ww.ww......lkkl......ww.w....','w...w..w......llll......w..wwww.','.......w......llll......w.......','.......ww......ll......ww.......','........w..l...ll...l..w........','........wwl....ll....lww........','.........ww..........ww.........','..........www......www..........','............wwwwwwww............','...............ww...............','................................','..............wwww..............','.............w..................','..............ww................','.................w..............','.............wwww...............'],
+suncloud:['................................','................................','........OO......OO..............','........OO......OO..............','..........OOOOOO................','..........OOOOOO................','....OO..OOOOOOOOOO..OO..........','....OO..OOOOOOOOOO..OO..........','........OOOOOOOOOO..............','........OOOOOOOOOO..............','....OO..OOOOOOOOOO..OO..........','....OO..OOOOOOOOOO..OO..........','..........OOOOOO........wwww....','..........OOOOOO........wwww....','........OO......OO....wwwwwwww..','........OO......OO....wwwwwwww..','....................wwwwwwwwwwww','....................wwwwwwwwwwww','..........ssssssssssssssssssssss','..........ssssssssssssssssssssss','........ssssssssssssssssssssssss','........ssssssssssssssssssssssss','................................','................................','....ss......ss......ss......ss..','....ss......ss......ss......ss..','................................','................................','................................','................................','................................','................................'],
+knot:['................................','............................y...','...........................RRR..','..........................RRR...','.........................vuv....','........................vuv.....','.................vvvvv.vuv......','................vuqqqqvuv.......','...............vuvvvvvqv........','..............vuv.....vqv.......','..............vqv.....vqv.......','..............vqv.....vqv.......','..............vqv.....vqv.......','..............vqv.....vqv.......','.........vvvvvvvqvvvvvuv........','........vuqqqvquqvqqqqv.........','.......vuvvvvvquqqvvvv..........','......vuv.....vqqv..............','......vqv.....vqv...............','......vqv.....vqv...............','......vqv....vuqv...............','......vqv....vqqv...............','.......vqv..vuqv................','......vuv...vqv.................','.....vuv.....v..................','....vuv.........................','...RRR..........................','..RRR...........................','.yyy............................','..y.............................','................................','................................'],
+fish:['................','................','..........s.....','..ssss...sss....','.ssssssssssss...','sskswsssssssss..','.ssssssssssss.s.','..ssssss.ssss...','..........s.....','................','................','................','................','................','................','................'],
+droplet:['................................','................................','..............ss................','..............ss................','..............ss................','..............ss................','............ssssss..............','............ssssss..............','............ssssss..............','............ssssss..............','..........ssssssssss............','..........ssssssssss............','........ssssSSssssssss..........','........ssssSSssssssss..........','........ssSSssssssssss..........','........ssSSssssssssss..........','......ssssSSssssssssssss........','......ssssSSssssssssssss........','......ssssssssssssssssss........','......ssssssssssssssssss........','......ssssssssssssssssss........','......ssssssssssssssssss........','........ssssssssssssss..........','........ssssssssssssss..........','..........ssssssssss............','..........ssssssssss............','................................','................................','................................','................................','................................','................................'],
+tent:['................................','................................','..............wwww..............','..............wwww..............','............ww....ww............','............ww....ww............','..........GGGGGGGGGGGG..........','..........GGGGGGGGGGGG..........','........GGGGddddddddGGGG........','........GGGGddddddddGGGG........','......GGGGdd........ddGGGG......','......GGGGdd........ddGGGG......','....GGGGdd....kkkk....ddGGGG....','....GGGGdd....kkkk....ddGGGG....','..GGGGdd......kkkk......ddGGGG..','..GGGGdd......kkkk......ddGGGG..','GGGGdd........kkkk........ddGGGG','GGGGdd........kkkk........ddGGGG','GGdd..........kkkk..........ddGG','GGdd..........kkkk..........ddGG','dddddddddddddddddddddddddddddddd','dddddddddddddddddddddddddddddddd','................................','................................','................................','................................','................................','................................','................................','................................','................................','................................'],
+cross:['................................','................................','..........wwwwwwwwwwww..........','..........wwwwwwwwwwww..........','..........wwrrrrrrrrww..........','..........wwrrrrrrrrww..........','..........wwrrrrrrrrww..........','..........wwrrrrrrrrww..........','....wwwwwwwwrrrrrrrrwwwwwwww....','....wwwwwwwwrrrrrrrrwwwwwwww....','....wwrrrrrrrrrrrrrrrrrrrrww....','....wwrrrrrrrrrrrrrrrrrrrrww....','....wwrrrrrrrrrrrrrrrrrrrrww....','....wwrrrrrrrrrrrrrrrrrrrrww....','....wwwwwwwwrrrrrrrrwwwwwwww....','....wwwwwwwwrrrrrrrrwwwwwwww....','..........wwrrrrrrrrww..........','..........wwrrrrrrrrww..........','..........wwrrrrrrrrww..........','..........wwrrrrrrrrww..........','..........wwwwwwwwwwww..........','..........wwwwwwwwwwww..........','................................','................................','................................','................................','................................','................................','................................','................................','................................','................................'],
+wrench:['................','...ll......ll...','...ll......ll...','...lll....lll...','....llllllll....','.....llllll.....','......llll......','......llll......','......llll......','......llll......','......llll......','.....llllll.....','.....llllll.....','......llll......','................','................'],
+magnifier:['................................','..........kkkkkk................','.......kkllllllllkk.............','......klleeeeeeeellk............','.....kleeeeeeeeeeeelk...........','....kleeeeesssseeeeelk..........','...kleeeSwssssssseeeelk.........','..kleeewwsssssssssseeelk........','..kleeSwwsssssssssseeelk........','..leeewssssssssssssseeel........','.kleeesssssssssssssseeelk.......','.kleesssssssssssssssseelk.......','.kleesssssssssssssssseelk.......','.kleesssssssssssssssseelk.......','.kleesssssssssssssssseelk.......','.kleeesssssssssssssseeelk.......','..leeesssssssssssssseeel........','..kleeesssssssssssseeelk........','..kleeesssssssssssseeeBk........','...kleeeesssssssseeeebkB........','....kleeeeesssseeeeebkb.B.......','.....kleeeeeeeeeeeebkb.b.B......','......klleeeeeeeelBkb.b.b.B.....','.......kkllllllllkkB.b.b.b.B....','..........kkkkkk....B.b.b.b.B...','.....................B.b.b.b.B..','......................B.b.b.b.B.','.......................B.b.b.b.B','........................B.b.b.b.','.........................B.b.b.b','..........................B.b.b.','...........................B.b..'],
+toolbox:['................................','................................','...........llllllllll...........','..........ll........ll..........','..........ll........ll..........','..........ll........ll..........','....llllllllllllllllllllll......','..rrrrrrrrrrrrrrrrrrrrrrrrrr....','.rrrrrrrrrrrrrrrrrrrrrrrrrrrr...','.rRRRRRRRRRRRRRRRRRRRRRRRRRRr...','.rrrrrrrrrrrrrrrrrrrrrrrrrrrr...','.rrrrrrrrrrrrrrrrrrrrrrrrrrrr...','.rkkkkkkkkkkkkkkkkkkkkkkkkkkr...','.rrrrrrrrrrrrrrrrrrrrrrrrrrrr...','.rRRRRRRRRRooooooRRRRRRRRRRRr...','.rrrrrrrrroOOOOOOorrrrrrrrrrr...','.rrrrrrrrroOkOOkOorrrrrrrrrrr...','.rRRRRRRRRoOOOOOOoRRRRRRRRRRr...','.rrrrrrrrrroooooorrrrrrrrrrrr...','.rRRRRRRRRRRRRRRRRRRRRRRRRRRr...','.rrrrrrrrrrrrrrrrrrrrrrrrrrrr...','.rRRRRRRRRRRRRRRRRRRRRRRRRRRr...','.rrrrrrrrrrrrrrrrrrrrrrrrrrrr...','..RRRRRRRRRRRRRRRRRRRRRRRRRR....','...RRRRRRRRRRRRRRRRRRRRRRRR.....','................................','................................','................................','................................','................................','................................','................................'],
+book:['................................','................................','....wwwwwwwwwwwwwwwwwwwwwwww....','....wwwwwwwwwwwwwwwwwwwwwwww....','..wwbbbbbbbbbbbbbbbbbbbbbbbbww..','..wwbbbbbbbbbbbbbbbbbbbbbbbbww..','..wwbbwwwwwwwwwwwwwwwwwwwwbbww..','..wwbbwwwwwwwwwwwwwwwwwwwwbbww..','..wwbbwwkkkkkkkkkkkkkkkkwwbbww..','..wwbbwwkkkkkkkkkkkkkkkkwwbbww..','..wwbbwwwwwwwwwwwwwwwwwwwwbbww..','..wwbbwwwwwwwwwwwwwwwwwwwwbbww..','..wwbbwwkkkkkkkkkkkkwwwwbbww....','..wwbbwwkkkkkkkkkkkkwwwwbbww....','..wwbbwwwwwwwwwwwwwwwwwwwwbbww..','..wwbbwwwwwwwwwwwwwwwwwwwwbbww..','..wwbbwwkkkkkkkkwwwwwwwwwwbbww..','..wwbbwwkkkkkkkkwwwwwwwwwwbbww..','..wwbbwwwwwwwwwwwwwwwwwwwwbbww..','..wwbbwwwwwwwwwwwwwwwwwwwwbbww..','..wwbbbbbbbbbbbbbbbbbbbbbbbbww..','..wwbbbbbbbbbbbbbbbbbbbbbbbbww..','....wwwwwwwwwwwwwwwwwwwwwwww....','....wwwwwwwwwwwwwwwwwwwwwwww....','......rrrr......................','......rrrr......................','................................','................................','................................','................................','................................','................................'],
+star:['................','.......O........','.......O........','......OOO.......','..OOOOOOOOOOO...','...OOOOOOOOO....','....OOOOOOO.....','....OOO.OOO.....','...OO.....OO....','................','................','................','................','................','................','................'],
+flag:['..ww............','..wrrrrr........','..wrrrrrrr......','..wrrrrr........','..w.............','..w.............','..w.............','..w.............','..w.............','..w.............','..w.............','..w.............','................','................','................','................'],
+footprints:['................','...bb....bb.....','...bb.....bb....','...bb.....bb....','...b.......b....','................','.....bb....bb...','.....bb....bb...','.....bb....bb...','......b....b....','................','...bb....bb.....','...bb....bb.....','................','................','................'],
+level:['................','................','.wwwwwwwwwwwwww.','.w............w.','.w...w.rr.w...w.','.w...w.rr.w...w.','.w............w.','.wwwwwwwwwwwwww.','................','................','................','................','................','................','................','................'],
+storm:['................','....wwwwww......','..wwwwwwwwww....','.wwwwwwwwwwww...','..wwwwwwwwww....','......rr........','.....rr.........','....rrrr........','.....rr.........','....rr..........','...rr...........','................','................','................','................','................'],
+baro:['................','....wwwwww......','..ww......ww....','..w........w....','..w....r...w....','..w...r....w....','..w..r.....w....','..w........w....','..ww......ww....','....wwwwww......','................','................','................','................','................','................'],
+moon:['................','......yyyy......','....yyyyy.......','...yyyy.........','...yyy..........','..yyyy..........','..yyyy..........','...yyy..........','...yyyy.........','....yyyyy.......','......yyyy......','................','................','................','................','................'],
+hook:['................','......ee........','......ee........','......ee........','......ee........','......ee........','..e...ee........','..ee..ee........','...eeee.........','....ee..........','................','................','................','................','................','................'],
+loop:['................','.....oooo.......','....oo..oo......','....o....o......','....oo..oo......','.....oooo.......','.....bbbb.......','......bb........','......bb........','................','................','................','................','................','................','................'],
+rope:['................','..wwwwwwwwww....','..w........w....','..w..wwww..w....','..w..w..w..w....','..w..wwww..w....','..w........w....','..wwwwwwwwww....','................','................','................','................','................','................','................','................'],
+leaf:['................','..........GG....','........GGGG....','......GGGGGG....','.....GGGGGGG....','....GGGGGGGG....','....GGGGGGG.....','...GGGGGGG......','...GGGGGG.......','..d.GGGG........','.d..............','d...............','................','................','................','................'],
+paw:['................','..bb......bb....','..bb......bb....','................','....bb..bb......','....bb..bb......','................','.....bbbb.......','....bbbbbb......','....bbbbbb......','.....bbbb.......','................','................','................','................','................'],
+snake:['................','.....GGGG.......','....GG..GG......','....GGr.GG......','.....GGGG.......','......GG........','....GGGG........','...GG...........','...GG...........','....GGGG........','.......GG.......','....GGGGG.......','................','................','................','................'],
+apple:['................','.......d........','......d.........','....rrrr.rr.....','...rrrrrrrrr....','..rrrrrrrrrrr...','..rrprrrrrrrr...','..rrprrrrrrrr...','...rrrrrrrrr....','....rrrr.rr.....','................','................','................','................','................','................'],
+waves:['................','................','..ss...ss...ss..','.s..s.s..s.s..s.','s....s....s....s','................','..ss...ss...ss..','.s..s.s..s.s..s.','s....s....s....s','................','................','................','................','................','................','................'],
+filter:['................','..wwwwwwwwww....','...wssssssw.....','...wssssssw.....','....wssssw......','....wssssw......','.....wssw.......','.....wssw.......','......ww........','......ww........','.....ssss.......','.....ssss.......','................','................','................','................'],
+fire:['................','.......r........','......rr........','.....rrrO.......','.....rrOO.......','....rrOOOr......','...rrOOOOrr.....','...rOOOOOOr.....','...rOOyyOOr.....','....rOyyOr......','.....rrrr.......','...BBBBBBBB.....','..BB....BB......','................','................','................'],
+logs:['................','....rr.rr.......','...r..r..r......','....rr.rr.......','..bbbbbbbbbb....','.bbBBBBBBBBbb...','..bbbbbbbbbb....','..bbbbbbbbbb....','.bbBBBBBBBBbb...','..bbbbbbbbbb....','................','................','................','................','................'],
+bandage:['................','................','..wwwwwwwwww....','.wttttttttttw...','.wttkttkttttw...','.wttttttktttw...','.wttktttttttw...','.wttttttttttw...','..wwwwwwwwww....','................','................','................','................','................','................'],
+heart:['................','..rrr....rrr....','..rrrr..rrrr....','..rrrrrrrrrr....','..rrrrrrrrrr....','...rrrrrrrr.....','....rrrrrr......','.....rrrr.......','......rr........','................','................','................','................','................','................'],
+mask:['................','...wwwwwwww.....','..wwwwwwwwww....','..wkkwwwwkkw....','..wwwwwwwwww....','...wwwwwwww.....','....wwwwww......','.....wwww.......','................','................','................','................','................','................','................','................'],
+strobe:['................','......ww........','.....wwww.......','....wwwwww......','...wwwwwwww.....','..wwwwwwwwww....','..rrrrrrrrrr....','..rrrrrrrrrr....','..eeeeeeeeee....','..eeeeeeeeee....','................','................','................','................','................','................'],
+mirror:['................','...SSSSSSSS.....','..SSwwwwwwSS....','..SSwSSSSwSS....','..SSSSSSSwSS....','..SSSSSSwSSS....','..SSSSwSSSSS....','..SSSwSSSSSS....','..SSwwwwwwSS....','...SSSSSSSS.....','................','................','................','................','................','................'],
+ruler:['................','................','.yyyyyyyyyyyyyy.','.ykykyykykyykyy.','.ykykyykykyykyy.','.yyyyyyyyyyyyyy.','................','................','................','................','................','................','................','................','................','................'],
+screw:['................','...eeeeeeee.....','...ekkkkkke.....','....eeeeee......','.....eeee.......','.....ekke.......','.....eeee.......','.....ekke.......','.....eeee.......','......ee........','......ee........','................','................','................','................','................'],
+flashlight:['................','..llllllllll....','..lwwwwwwwwl....','..llllllllll....','....eeeeee......','....eOOOOe......','....eeeeee......','....eeeeee......','....eeeeee......','....eeeeee......','................','................','................','................','................','................'],
+redlight:['................','.....rrrr.......','....rrrrrr......','...rrrrrrrr.....','...rrrrrrrr.....','....rrrrrr......','.....rrrr.......','....eeeeee......','....eeeeee......','....eeeeee......','................','................','................','................','................','................'],
+pulse:['................','................','................','......w.........','......w.........','..w..ww..w......','.wwww.wwwwwwww..','......w.........','......w.........','................','................','................','................','................','................','................'],
+pin:['................','.....rrrr.......','....rrrrrr......','....rrwwrr......','....rrwwrr......','....rrrrrr......','.....rrrr.......','......rr........','......rr........','................','................','................','................','................','................','................'],
+hourglass:['................','..wwwwwwwwww....','...wOOOOOOw.....','....wOOOOw......','.....wOOw.......','......ww........','.....w..w.......','....w.OO.w......','...wOOOOOOw.....','..wwwwwwwwww....','................','................','................','................','................','................']
+};
+const SNARE_NOTE='Emergency use only. Snares are illegal in many places, including much of California. Check local laws.';
+const CATS=[
+ {id:'navigate',name:'Navigate',icon:'compass',items:[
+   {id:'camp',name:'Back to Camp',live:true,desc:'Mark camp, walk out, follow the arrow home.'},
+   {id:'level',name:'Level & Slope',live:true,desc:'Bubble level plus slope in degrees and percent.'},
+   {id:'northstar',name:'North Star Finder',icon:'star',desc:'Point the phone at the sky and find Polaris to get true north.'},
+   {id:'waypoints',name:'Waypoints',icon:'flag',desc:'Save named GPS points and see distance and bearing to each.'},
+   {id:'breadcrumbs',name:'Trail Breadcrumbs',icon:'footprints',desc:'Drop a trail of GPS points behind you so you can retrace your steps.'}]},
+ {id:'sky',name:'Sky & Weather',icon:'suncloud',items:[
+   {id:'daylight',name:'Daylight',live:true,desc:'Sunrise, sunset and daylight left, no signal needed.'},
+   {id:'storm',name:'Storm Timer',live:true,desc:'Count flash to thunder to judge how far the storm is.'},
+   {id:'barometer',name:'Barometer Storm Warning',icon:'baro',native:true,desc:'Watch air pressure fall to warn of incoming storms. Needs the native app, because web pages cannot read the barometer.'},
+   {id:'moon',name:'Moon Phase & Moonrise',icon:'moon',desc:'Moon phase, moonrise and moonset for night travel and tides.'}]},
+ {id:'knots',name:'Knots',icon:'knot',items:[
+   {id:'campknots',name:'Camp Knots',icon:'knot',desc:'Step-by-step pictures for tying taut lines, tarps and gear.'},
+   {id:'fishingknots',name:'Fishing Knots',icon:'hook',desc:'Tie line to hooks, lures and swivels that hold under load.'},
+   {id:'snareknots',name:'Snare & Trap Knots',icon:'loop',desc:'Knots used in snares and traps.',note:SNARE_NOTE},
+   {id:'rescueknots',name:'Rescue & Climbing Knots',icon:'rope',desc:'Load-bearing knots for hauling, anchors and rescue work.'}]},
+ {id:'identify',name:'Identify',icon:'magnifier',items:[
+   {id:'fish',name:'Fish',icon:'fish',desc:'Offline picture library of fish. Camera identification comes later.'},
+   {id:'plants',name:'Plants',icon:'leaf',desc:'Offline picture library of plants. It will never say a plant is safe to eat from a photo.'},
+   {id:'tracks',name:'Animal Tracks',icon:'paw',desc:'Picture guide to identify tracks and signs of animals.'},
+   {id:'dangerous',name:'Dangerous Animals',icon:'snake',desc:'Recognize snakes, spiders and other animals to avoid, and what to do after a bite or sting.'}]},
+ {id:'water',name:'Water & Food',icon:'droplet',items:[
+   {id:'foodcalc',name:'Food & Water Calculator',icon:'apple',desc:'Estimate how much water and food you need for your group and trip.'},
+   {id:'findwater',name:'Finding Water',icon:'waves',desc:'Where to look for water in the wild and how to collect it.'},
+   {id:'purify',name:'Purifying Water',icon:'filter',desc:'Boiling, filtering and treating water to make it safer to drink.'}]},
+ {id:'shelter',name:'Camp & Shelter',icon:'tent',items:[
+   {id:'fire',name:'Fire Starting',icon:'fire',desc:'Build and light a fire with limited gear, in wet or cold conditions.'},
+   {id:'shelters',name:'Shelter Types',icon:'logs',desc:'Simple shelters for different terrain and weather.'}]},
+ {id:'emergency',name:'Emergency',icon:'cross',items:[
+   {id:'firstaid',name:'First Aid',icon:'bandage',desc:'Basic first aid steps from trusted sources.'},
+   {id:'cpr',name:'CPR',icon:'heart',desc:'CPR steps from trusted sources. Not a substitute for training.'},
+   {id:'fallout',name:'Fallout / Chemical / Bio',icon:'mask',desc:'Shelter and decontamination steps from official guidance.'},
+   {id:'sos',name:'SOS Strobe',icon:'strobe',desc:'Flash the screen in the SOS pattern to signal for help.'},
+   {id:'mirror',name:'Signal Mirror',icon:'mirror',desc:'Use the screen or a mirror to flash a signal at rescuers.'}]},
+ {id:'tools',name:'Tools & Health',icon:'toolbox',items:[
+   {id:'convert',name:'Converter',live:true,desc:'Miles, feet, pounds, gallons, degrees F and more.'},
+   {id:'ruler',name:'True-Size Ruler',icon:'ruler',desc:'A real-size ruler on screen, calibrated once with a card.'},
+   {id:'screwgauge',name:'Screw & Bit Gauge',icon:'screw',desc:'Match screws and driver bits to their size on screen.'},
+   {id:'flashlight',name:'Flashlight',icon:'flashlight',desc:'Bright white screen light for close work in the dark.'},
+   {id:'nightlight',name:'Red Night Light',icon:'redlight',desc:'Dim red light that helps keep your night vision.'},
+   {id:'health',name:'Health Link',icon:'pulse',native:true,desc:'Read steps and health data from Apple Health or Health Connect. Needs the native app.'}]},
+ {id:'logbook',name:'Logbook',icon:'book',items:[
+   {id:'logbook',name:'Logbook',icon:'book',desc:'Coming: a photo, note, date and GPS pin for each entry, shown on a pixel trail view around camp. Tap an entry to navigate back to it with Back to Camp. Optional downloaded offline maps later.'}]}
+];
+const TOOL_ICON={camp:'compass',level:'level',daylight:'suncloud',storm:'storm',convert:'wrench'};
+const TOOL_CAT={};CATS.forEach(c=>c.items.forEach(i=>{if(i.live)TOOL_CAT[i.id]=c.id}));
+const findItem=id=>{for(const c of CATS)for(const i of c.items)if(i.id===id&&!i.live)return [c,i];return null};
+
+function home(){
+  hdr.innerHTML='';backBtn.classList.remove('on');
+  view.innerHTML=`<div class="home-top"><canvas id="exp"></canvas><div class="pxh" id="ttl"></div></div><div class="ladder" aria-hidden="true"></div>
+  <span class="chip" id="offChip">Checking offline cache...</span><div class="cat-grid" id="cats"></div>`;
+  sprite($('#exp'),SPR.explorer,3);
+  $('#ttl').textContent=APP_NAME;
+  const g=$('#cats');
+  CATS.forEach(c=>{const b=document.createElement('button');b.className='tile brick';b.innerHTML='<span class="ic"><canvas></canvas></span><span class="lb"></span>';
+    b.querySelector('.lb').textContent=c.name;b.setAttribute('aria-label',c.name);b.onclick=()=>{location.hash='#/cat/'+c.id};g.appendChild(b);sprite(b.querySelector('canvas'),SPR[c.icon],2)});
+  updateChip();
+}
+function category(id){
+  const c=CATS.find(x=>x.id===id);if(!c)return home();
+  hdr.textContent=c.name;backBtn.classList.add('on');
+  view.innerHTML=`<div class="cat-head"><canvas id="cic"></canvas><div><div class="pxh"></div><div class="lead-line">${c.items.length} item${c.items.length>1?'s':''}</div></div></div><div class="ladder" aria-hidden="true"></div><div class="list" id="list"></div>`;
+  spriteFit($('#cic'),SPR[c.icon],48,3);view.querySelector('.pxh').textContent=c.name;
+  const L=$('#list');
+  c.items.forEach(it=>{const b=document.createElement('button');b.className='row-item';
+    const tag=it.live?'<span class="tag live">Open</span>':it.native?'<span class="tag native">Native app</span>':'<span class="tag soon">Soon</span>';
+    b.innerHTML=`<span class="ic"><canvas></canvas></span><span><span class="nm"></span><span class="ds"></span></span>${tag}`;
+    b.querySelector('.nm').textContent=it.name;b.querySelector('.ds').textContent=it.desc;
+    b.onclick=()=>{location.hash=it.live?'#/'+it.id:'#/soon/'+it.id};L.appendChild(b);
+    {const rr=SPR[it.live?TOOL_ICON[it.id]:it.icon];spriteFit(b.querySelector('canvas'),rr,48,3)};
+    if(it.note){const w=document.createElement('div');w.className='warnbox';w.textContent=it.note;L.appendChild(w)}});
+}
+function soon(id){
+  const f=findItem(id);if(!f)return home();const [c,it]=f;
+  hdr.textContent=c.name;backBtn.classList.add('on');
+  view.innerHTML=`<div class="soon brick"><canvas id="sic"></canvas><div class="pxh">Coming soon</div><h2></h2><p class="sd"></p>${it.note?'<div class="warnbox"></div>':''}${it.native?'<div class="warnbox" style="color:#5c94fc;box-shadow:inset 0 0 0 2px #5c94fc">Needs the native app.</div>':''}<div class="ledge" aria-hidden="true"></div></div>`;
+  {const rr=SPR[it.icon||c.icon];spriteFit($('#sic'),rr,80,5)};
+  view.querySelector('h2').textContent=it.name;view.querySelector('.sd').textContent=it.desc;if(it.note)view.querySelector('.warnbox').textContent=it.note;
+}
+
+const ROUTES={camp:mountCamp,daylight:mountDaylight,level:mountLevel,convert:mountConvert,storm:mountStorm,about:mountAbout};
+function route(){
+  if(cleanup){try{cleanup()}catch(e){}cleanup=null}if(tick){clearInterval(tick);tick=null}
+  const id=location.hash.replace(/^#\/?/,'');window.scrollTo(0,0);
+  try{
+    if(id.startsWith('cat/'))category(id.slice(4));
+    else if(id.startsWith('soon/'))soon(id.slice(5));
+    else if(ROUTES[id])cleanup=ROUTES[id]();
+    else home();
+  }catch(e){view.innerHTML='<p class="note bad">Something went wrong in this screen: '+String(e&&e.message||e)+'</p>';console.warn(e)}
+}
+backBtn.onclick=()=>{ // up one level: tool -> its category, placeholder -> its category, category/about -> home
+  const id=location.hash.replace(/^#\/?/,'');
+  if(TOOL_CAT[id])location.hash='#/cat/'+TOOL_CAT[id];
+  else if(id.startsWith('soon/')){const f=findItem(id.slice(5));location.hash=f?'#/cat/'+f[0].id:'#/'}
+  else location.hash='#/';
+};
+window.addEventListener('hashchange',route);
+document.title=APP_NAME;
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.BK={distance,bearing,solarDay,sunParams,sunElevation,Mag,fmtTime,cardinal,headingFromEuler,gravityUp,fmtNum,PAIRS,Orient,Loc};
+route();
+})();
+</script>
+</body>
+</html>
