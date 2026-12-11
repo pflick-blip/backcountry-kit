@@ -182,12 +182,13 @@ p.body{font:700 13.5px var(--pk);color:#fcfcfc}
   <footer><div class="ladder" aria-hidden="true"></div><b>Not a substitute for training or emergency services.</b><br><a id="aboutLink" href="#/about">About &amp; limits</a></footer>
 </div>
 <script src="knots.js"></script>
+<script src="firstaid.js"></script>
 <script>
 (()=>{
 'use strict';
 /* ===== Settings (change the app name here; also edit <title> and manifest.webmanifest) ===== */
 const APP_NAME='Backcountry Kit';
-const VERSION='1.4.1';
+const VERSION='1.5.1';
 const WMM_DATA='1 0 -29351.8 0.0 12.0 0.0;1 1 -1410.8 4545.4 9.7 -21.5;2 0 -2556.6 0.0 -11.6 0.0;2 1 2951.1 -3133.6 -5.2 -27.7;2 2 1649.3 -815.1 -8.0 -12.1;3 0 1361.0 0.0 -1.3 0.0;3 1 -2404.1 -56.6 -4.2 4.0;3 2 1243.8 237.5 0.4 -0.3;3 3 453.6 -549.5 -15.6 -4.1;4 0 895.0 0.0 -1.6 0.0;4 1 799.5 278.6 -2.4 -1.1;4 2 55.7 -133.9 -6.0 4.1;4 3 -281.1 212.0 5.6 1.6;4 4 12.1 -375.6 -7.0 -4.4;5 0 -233.2 0.0 0.6 0.0;5 1 368.9 45.4 1.4 -0.5;5 2 187.2 220.2 0.0 2.2;5 3 -138.7 -122.9 0.6 0.4;5 4 -142.0 43.0 2.2 1.7;5 5 20.9 106.1 0.9 1.9;6 0 64.4 0.0 -0.2 0.0;6 1 63.8 -18.4 -0.4 0.3;6 2 76.9 16.8 0.9 -1.6;6 3 -115.7 48.8 1.2 -0.4;6 4 -40.9 -59.8 -0.9 0.9;6 5 14.9 10.9 0.3 0.7;6 6 -60.7 72.7 0.9 0.9;7 0 79.5 0.0 -0.0 0.0;7 1 -77.0 -48.9 -0.1 0.6;7 2 -8.8 -14.4 -0.1 0.5;7 3 59.3 -1.0 0.5 -0.8;7 4 15.8 23.4 -0.1 0.0;7 5 2.5 -7.4 -0.8 -1.0;7 6 -11.1 -25.1 -0.8 0.6;7 7 14.2 -2.3 0.8 -0.2;8 0 23.2 0.0 -0.1 0.0;8 1 10.8 7.1 0.2 -0.2;8 2 -17.5 -12.6 0.0 0.5;8 3 2.0 11.4 0.5 -0.4;8 4 -21.7 -9.7 -0.1 0.4;8 5 16.9 12.7 0.3 -0.5;8 6 15.0 0.7 0.2 -0.6;8 7 -16.8 -5.2 -0.0 0.3;8 8 0.9 3.9 0.2 0.2;9 0 4.6 0.0 -0.0 0.0;9 1 7.8 -24.8 -0.1 -0.3;9 2 3.0 12.2 0.1 0.3;9 3 -0.2 8.3 0.3 -0.3;9 4 -2.5 -3.3 -0.3 0.3;9 5 -13.1 -5.2 0.0 0.2;9 6 2.4 7.2 0.3 -0.1;9 7 8.6 -0.6 -0.1 -0.2;9 8 -8.7 0.8 0.1 0.4;9 9 -12.9 10.0 -0.1 0.1;10 0 -1.3 0.0 0.1 0.0;10 1 -6.4 3.3 0.0 0.0;10 2 0.2 0.0 0.1 -0.0;10 3 2.0 2.4 0.1 -0.2;10 4 -1.0 5.3 -0.0 0.1;10 5 -0.6 -9.1 -0.3 -0.1;10 6 -0.9 0.4 0.0 0.1;10 7 1.5 -4.2 -0.1 0.0;10 8 0.9 -3.8 -0.1 -0.1;10 9 -2.7 0.9 -0.0 0.2;10 10 -3.9 -9.1 -0.0 -0.0;11 0 2.9 0.0 0.0 0.0;11 1 -1.5 0.0 -0.0 -0.0;11 2 -2.5 2.9 0.0 0.1;11 3 2.4 -0.6 0.0 -0.0;11 4 -0.6 0.2 0.0 0.1;11 5 -0.1 0.5 -0.1 -0.0;11 6 -0.6 -0.3 0.0 -0.0;11 7 -0.1 -1.2 -0.0 0.1;11 8 1.1 -1.7 -0.1 -0.0;11 9 -1.0 -2.9 -0.1 0.0;11 10 -0.2 -1.8 -0.1 0.0;11 11 2.6 -2.3 -0.1 0.0;12 0 -2.0 0.0 0.0 0.0;12 1 -0.2 -1.3 0.0 -0.0;12 2 0.3 0.7 -0.0 0.0;12 3 1.2 1.0 -0.0 -0.1;12 4 -1.3 -1.4 -0.0 0.1;12 5 0.6 -0.0 -0.0 -0.0;12 6 0.6 0.6 0.1 -0.0;12 7 0.5 -0.1 -0.0 -0.0;12 8 -0.1 0.8 0.0 0.0;12 9 -0.4 0.1 0.0 -0.0;12 10 -0.2 -1.0 -0.1 -0.0;12 11 -1.3 0.1 -0.0 0.0;12 12 -0.7 0.2 -0.1 -0.1'; // World Magnetic Model 2025 coefficients (n m g h gdot hdot), valid 2025-2030
 
 const d2r=Math.PI/180, r2d=180/Math.PI;
@@ -640,17 +641,18 @@ function mountAbout(){
    <p class="body"><b>Works offline.</b> After the first load over the internet, this page is stored on your phone and opens with no signal. It makes no network requests. GPS, compass and level use sensors built into your phone.</p>
    <p class="body"><b>Install it.</b> iPhone: Safari &gt; Share &gt; Add to Home Screen. Android: Chrome menu &gt; Install app / Add to Home screen. Open it once online first.</p>
    <p class="body"><b>Limits.</b> Phone GPS can be off by 5-50 m, worse in canyons and under trees. Compass needs calibration (figure-8) and drifts near metal. The compass arrow assumes the phone is held roughly flat. The compass is corrected to true north with the built-in World Magnetic Model (2025-2030). Sunrise and sunset ignore hills. Storm distance from counting is approximate. Barometer and weather warnings are not included in v1.</p>
-   <p class="body">Your saved spots, last location and settings stay on this phone only (browser storage). Clearing site data erases them.</p></div>${knotCredits()}`;
+   <p class="body">Your saved spots, last location and settings stay on this phone only (browser storage). Clearing site data erases them.</p></div>${knotCredits()}${window.FA&&FA.sources?FA.sources():''}`;
   return ()=>{};
 }
 function knotCredits(){
   if(!window.KN||!KN.img)return '';
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  const seen=new Set();let rows='';
+  const seen=new Set();let rows='';const own=[];
   KN.list.forEach(k=>{const p=KN.img[k.id];if(!p)return;[p.fin].concat((p.steps||[]).map(s=>s.img)).forEach(im=>{if(!im||seen.has(im.f))return;seen.add(im.f);
+    if(im.own){own.push(k.name);return}
     const url='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(im.file.replace(/ /g,'_'));
-    rows+=`<div><b>${esc(k.name)}</b>: ${esc(im.file)}<br>By ${esc(im.author)} &middot; ${esc(im.lic)}<br><a href="${url}" target="_blank" rel="noopener">${esc(url)}</a></div>`})});
-  return `<div class="panel" id="credits"><h3>Image credits</h3><p class="body">The knot pictures are from Wikimedia Commons contributors, used under the licenses listed below. Files were resized for the app; no other changes were made.</p><div class="kcredits">${rows}</div></div>`;
+    rows+=`<div><b>${esc(k.name)}</b>: ${esc(im.file)}<br>By ${esc(im.author)} &middot; ${esc(im.lic)}${im.change?'<br>Changed: '+esc(im.change):''}<br><a href="${url}" target="_blank" rel="noopener">${esc(url)}</a></div>`})});
+  return `<div class="panel" id="credits"><h3>Image credits</h3><p class="body">Some knot pictures are from Wikimedia Commons contributors, used under the licenses listed below. Files were resized and placed on a common panel for the app. Where an image was also cropped, had labels or a frame removed, or was recoloured, that is noted in its entry.</p>${own.length?`<p class="body">Drawn for this app (our own drawings, in the same orange-rope style): ${esc(own.join(', '))}.</p>`:''}<div class="kcredits">${rows}</div></div>`;
 }
 
 /* ===== 8-bit menu: home 3x3 categories, category lists, coming-soon screens ===== */
@@ -744,8 +746,8 @@ const CATS=[
    {id:'fire',name:'Fire Starting',icon:'fire',desc:'Build and light a fire with limited gear, in wet or cold conditions.'},
    {id:'shelters',name:'Shelter Types',icon:'logs',desc:'Simple shelters for different terrain and weather.'}]},
  {id:'emergency',name:'Emergency',icon:'cross',items:[
-   {id:'firstaid',name:'First Aid',icon:'bandage',desc:'Basic first aid steps from trusted sources.'},
-   {id:'cpr',name:'CPR',icon:'heart',desc:'CPR steps from trusted sources. Not a substitute for training.'},
+   {id:'firstaid',name:'First Aid',icon:'bandage',fa:'list',desc:'Bleeding, choking, burns, broken bones, snakebite and more. Steps, what not to do, and when to call 911.'},
+   {id:'cpr',name:'CPR',icon:'heart',fa:'cpr',desc:'Hands-only CPR with a 110 beat-per-minute button. Child and infant differences.'},
    {id:'fallout',name:'Fallout / Chemical / Bio',icon:'mask',desc:'Shelter and decontamination steps from official guidance.'},
    {id:'sos',name:'SOS Strobe',icon:'strobe',desc:'Flash the screen in the SOS pattern to signal for help.'},
    {id:'mirror',name:'Signal Mirror',icon:'mirror',desc:'Use the screen or a mirror to flash a signal at rescuers.'}]},
@@ -781,10 +783,10 @@ function category(id){
   spriteFit($('#cic'),SPR[c.icon],48,3);view.querySelector('.pxh').textContent=c.name;
   const L=$('#list');
   c.items.forEach(it=>{const b=document.createElement('button');b.className='row-item';
-    const tag=(it.live||it.kn)?'<span class="tag live">Open</span>':it.native?'<span class="tag native">Native app</span>':'<span class="tag soon">Soon</span>';
+    const tag=(it.live||it.kn||it.fa)?'<span class="tag live">Open</span>':it.native?'<span class="tag native">Native app</span>':'<span class="tag soon">Soon</span>';
     b.innerHTML=`<span class="ic"><canvas></canvas></span><span><span class="nm"></span><span class="ds"></span></span>${tag}`;
     b.querySelector('.nm').textContent=it.name;b.querySelector('.ds').textContent=it.desc;
-    b.onclick=()=>{location.hash=it.kn?'#/kn/'+it.kn:it.live?'#/'+it.id:'#/soon/'+it.id};L.appendChild(b);
+    b.onclick=()=>{location.hash=it.fa?'#/fa/'+it.fa:it.kn?'#/kn/'+it.kn:it.live?'#/'+it.id:'#/soon/'+it.id};L.appendChild(b);
     {const rr=SPR[it.live?TOOL_ICON[it.id]:it.icon];spriteFit(b.querySelector('canvas'),rr,48,3)};
     if(it.note){const w=document.createElement('div');w.className='warnbox';w.textContent=it.note;L.appendChild(w)}});
 }
@@ -824,7 +826,7 @@ function knotView(id){
   let h=`<div class="pxh" style="font-size:18px">${esc(k.name)}</div><p class="kuse">${esc(k.use)}</p>`;
   if(k.note)h+=`<div class="warnbox">${esc(k.note)}</div>`;
   const pic=k.pic&&k.pic.fin;
-  const cred=im=>`<div class="kcred">Image: ${esc(im.file)}, ${esc(im.author)}, ${esc(im.lic)}, Wikimedia Commons</div>`;
+  const cred=im=>im.own?`<div class="kcred">Drawing: Backcountry Kit (own drawing)</div>`:`<div class="kcred">Image: ${esc(im.file)}, ${esc(im.author)}, ${esc(im.lic)}, Wikimedia Commons</div>`;
   h+=pic?`<div class="kfig"><div class="kc">${k.pic.finCap?'KNOT PICTURE':'FINISHED KNOT'}</div><img src="${pic.f}" alt="${esc(k.name)}">${k.pic.finCap?`<div class="kc">${esc(k.pic.finCap)}</div>`:''}${cred(pic)}</div>`
         :`<div class="kfig"><div class="kc">FINISHED KNOT</div>${KN.fig(fin)}</div>`;
   h+=`<ul class="kinfo">${k.info.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><div class="ladder" aria-hidden="true"></div>`;
@@ -841,6 +843,7 @@ function route(){
   const id=location.hash.replace(/^#\/?/,'');window.scrollTo(0,0);
   try{
     if(id.startsWith('cat/'))category(id.slice(4));
+    else if(id.startsWith('fa/')&&window.FA)cleanup=FA.mount(id.slice(3),{view,hdr,backBtn})||null;
     else if(id.startsWith('kn/'))knGroup(id.slice(3));
     else if(id.startsWith('knot/'))knotView(id.slice(5));
     else if(id.startsWith('soon/'))soon(id.slice(5));
@@ -851,6 +854,8 @@ function route(){
 backBtn.onclick=()=>{ // up one level: tool -> its category, placeholder -> its category, category/about -> home
   const id=location.hash.replace(/^#\/?/,'');
   if(id.startsWith('knot/')){location.hash='#/kn/'+(KNOT_GROUP[id.slice(5)]||'camp')}
+  else if(id==='fa/list'||id==='fa/cpr')location.hash='#/cat/emergency';
+  else if(id.startsWith('fa/'))location.hash='#/fa/list';
   else if(id.startsWith('kn/'))location.hash='#/cat/knots';
   else if(TOOL_CAT[id])location.hash='#/cat/'+TOOL_CAT[id];
   else if(id.startsWith('soon/')){const f=findItem(id.slice(5));location.hash=f?'#/cat/'+f[0].id:'#/'}

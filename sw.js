@@ -1,6 +1,6 @@
 // Offline cache. Bump CACHE when you change any file so phones pick up the update.
-const CACHE = 'backcountry-kit-v7';
-const FILES = ['./', './index.html', './knots.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './knots-img/bowline-steps.png', './knots-img/bowline.svg', './knots-img/clinch.jpg', './knots-img/clove.svg', './knots-img/dfisher.svg', './knots-img/fig8.jpg', './knots-img/halfhitches.svg', './knots-img/palomar-steps.jpg', './knots-img/prusik.jpg', './knots-img/slip.svg', './knots-img/surgeonloop.svg', './knots-img/tautline-steps.jpg', './knots-img/tautline.jpg', './knots-img/timber.png', './knots-img/trucker.jpg', './knots-img/uni-steps.jpg'];
+const CACHE = 'backcountry-kit-v9';
+const FILES = ['./', './index.html', './knots.js', './firstaid.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './knots-img/bowline.png', './knots-img/clinch.svg', './knots-img/clove.png', './knots-img/dfisher.png', './knots-img/doubleuni.svg', './knots-img/fig8.png', './knots-img/halfhitches.png', './knots-img/palomar.svg', './knots-img/prusik.svg', './knots-img/slip.png', './knots-img/surgeonloop.png', './knots-img/tautline.svg', './knots-img/timber.svg', './knots-img/trucker.svg', './knots-img/uni-steps.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

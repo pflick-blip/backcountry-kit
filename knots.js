@@ -368,26 +368,28 @@ KN.add({id:'prusik',g:'rescue',name:'Prusik Hitch',
  note:'Not a substitute for climbing instruction. Life-safety knots should be checked by a trained person before they are loaded.',
  figs:[{s:'final',cap:'Prusik hitch: three wraps of cord around the main rope, loop hanging below',...prusik()}]});
 })();
-/* Commons images (Wikimedia Commons). Credits are listed on the About screen. */
+/* Commons images (Wikimedia Commons). Credits are listed on the About screen.
+   Images are normalized onto one 800x600 white panel. Some are cropped/recoloured from the Commons original (noted below). */
 (function(){
-const C=(f,file,author,lic,kind)=>({f:'knots-img/'+f,file,author,lic,kind:kind||'diagram'});
+const C=(f,file,author,lic,kind,change)=>({f:'knots-img/'+f,file,author,lic,kind:kind||'diagram',change:change||''});
+const O=f=>({f:'knots-img/'+f,file:'',author:'Backcountry Kit',lic:'Own drawing',kind:'diagram',own:true,change:''});
+const SAW='Sawims (Dutch Wikipedia)';
 const M={
- bowline:{fin:C('bowline.svg','Bowline (standard).svg','Hella; derivative work by Tescobar','CC BY-SA 3.0'),
-   steps:[{after:5,img:C('bowline-steps.png','Bowline in four steps.png','Luis Dantas','CC BY-SA 3.0'),cap:'Tying the bowline in four steps (1 to 4). The rabbit-hole method.'}]},
- clove:{fin:C('clove.svg','Mastworp.svg','Sawims (Dutch Wikipedia)','Public domain')},
- tautline:{fin:C('tautline.jpg','Taut Line Hitch Final.jpg','Wikimedia Commons contributor (no author listed)','CC BY-SA 3.0','photo'),
-   steps:[{after:3,img:C('tautline-steps.jpg','Taut Line Hitch HowTo.jpg','Wikimedia Commons contributor (no author listed)','CC BY-SA 3.0','photo'),cap:'Left: rope around the stake. Right: the finished taut-line hitch.'}]},
- trucker:{fin:C('trucker.jpg',"Truckers' Hitch With Simple Slip Knot.jpg",'Cobanyastigi','CC0','photo')},
- clinch:{fin:C('clinch.jpg','Barb. 02 Verbesserter Clinchknoten.jpg','Der Barbar','CC BY-SA 4.0','photo')},
- uni:{fin:C('uni-steps.jpg','Uni knot.jpg','Snapper G','CC BY-SA 3.0','diagram'),finCap:'Uni knot, step by step, top to bottom. The bottom picture is the finished knot.'},
- palomar:{fin:C('palomar-steps.jpg','PalomarKnotSequence.jpg','Vaughan Pratt','CC BY-SA 3.0','photo'),finCap:'Palomar knot, step by step. Top row left to right, then bottom row: the bottom right picture is the finished knot.'},
- slip:{fin:C('slip.svg','Slipsteek.svg','Sawims (Dutch Wikipedia)','Public domain')},
- timber:{fin:C('timber.png','Timber Hitch (PSF).png','Pearson Scott Foresman','Public domain')},
- halfhitches:{fin:C('halfhitches.svg','Dubbelehalvesteek.svg','Sawims (Dutch Wikipedia)','Public domain')},
- fig8:{fin:C('fig8.jpg','FigureOfEightLoop.jpg','Wikimedia Commons / English Wikipedia contributor','CC BY-SA 3.0','photo')},
- dfisher:{fin:C('dfisher.svg',"Double Fisherman's knot.svg",'Wikimedia Commons contributor (no author listed)','Public domain')},
- surgloop:{fin:C('surgeonloop.svg',"Surgeon's Loop knot.svg",'Wikimedia Commons contributor (no author listed)','Public domain'),finCap:"Surgeon's loop, step by step, top to bottom. The bottom picture is the finished loop."},
- prusik:{fin:C('prusik.jpg','Prusik knot.jpg','Bibliothèque nationale de France (gallica.bnf.fr)','CC0','diagram')}};
+ bowline:{fin:C('bowline.png','Bowline pl.svg','Hella, Tescobar','Public domain','diagram','Polish labels and arrow removed, rope recoloured orange, cropped')},
+ clove:{fin:C('clove.png','Mastworp.svg',SAW,'Public domain')},
+ tautline:{fin:O('tautline.svg')},
+ trucker:{fin:O('trucker.svg')},
+ clinch:{fin:O('clinch.svg')},
+ uni:{fin:C('uni-steps.png','Uni knot.jpg','Snapper G','CC BY-SA 3.0','diagram','black background made white, line recoloured orange'),finCap:'Uni knot, step by step, top to bottom. The bottom picture is the finished knot.'},
+ palomar:{fin:O('palomar.svg')},
+ slip:{fin:C('slip.png','Slipsteek.svg',SAW,'Public domain')},
+ timber:{fin:O('timber.svg')},
+ halfhitches:{fin:C('halfhitches.png','Dubbelehalvesteek.svg',SAW,'Public domain')},
+ fig8:{fin:C('fig8.png','Achtknoten als Schlinge.png','Hella (German Wikipedia)','CC BY-SA 3.0','diagram','grey rope recoloured orange')},
+ dfisher:{fin:C('dfisher.png',"Double Fisherman's knot.svg",'Wikimedia Commons contributor (no author listed)','Public domain','diagram','frame and caption removed, cropped to the finished knot, recoloured orange')},
+ surgloop:{fin:C('surgeonloop.png',"Surgeon's Loop knot.svg",'Wikimedia Commons contributor (no author listed)','Public domain','diagram','frame and caption removed, cropped to the finished loop, recoloured orange')},
+ prusik:{fin:O('prusik.svg')},
+ doubleuni:{fin:O('doubleuni.svg')}};
 KN.img=M;
 KN.list.forEach(k=>{k.pic=M[k.id]||null});
 })();
